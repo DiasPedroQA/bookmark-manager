@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+build/
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+
+uploads/
+logs/
+
+.vscode/settings.json
+
+.DS_Store
+Thumbs.db
