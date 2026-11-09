@@ -2,21 +2,16 @@
 
 Gerenciador local de favoritos.
 
-## Objetivos
+## Stack
 
-- Offline First
-- Privacidade
-- Importação de Bookmarks
-- Detecção de duplicados
+- React
+- Vite
+- Node.js
+- Express
+- SQLite
 
-## Executar
+## Comandos
 
-Backend
-
-cd backend
-npm run dev
-
-Frontend
-
-cd frontend
-npm run dev
+make run
+make test
+make clean
