@@ -31,15 +31,18 @@ def formatar_tamanho_em_bytes_legivel(tamanho_bytes: int) -> str:
     return f"{valor:.1f}".replace(".", ",") + f" {unidades[indice_unidade]}"
 
 
-def formatar_data_a_partir_de_epoch(epoch_segundos: float, *, tz: tzinfo | None = None) -> str:
+def formatar_data_a_partir_de_epoch(
+        epoch_segundos: float, *, tz: tzinfo | None = None) -> str:
     """Converte epoch para 'dd/mm/aaaa hh:mm'.
 
     `tz=None` usa o fuso local; passe `UTC` para resultados determinísticos.
     """
-    return datetime.fromtimestamp(epoch_segundos, tz=tz).strftime("%d/%m/%Y %H:%M")
+    return datetime.fromtimestamp(
+        timestamp=epoch_segundos, tz=tz).strftime(format="%d/%m/%Y %H:%M")
 
 
-def normalizar_extensoes_de_arquivo(extensoes: str | Iterable[str] | None) -> frozenset[str]:
+def normalizar_extensoes_de_arquivo(
+        extensoes: str | Iterable[str] | None) -> frozenset[str]:
     """'.TXT', 'md', {'.Pdf'} → frozenset({'.txt', '.md', '.pdf'}).
 
     Aceita str única, iterável ou None. Prefixa '.' quando ausente, força

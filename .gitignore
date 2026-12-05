@@ -19,3 +19,7 @@ Thumbs.db
 __pycache__/
 *.pyc
 bookmarks.db
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
