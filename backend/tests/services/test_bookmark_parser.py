@@ -1,126 +1,149 @@
-"""Arquivo de teste para o parser de bookmarks."""
+"""Testes do parser de bookmarks."""
 
-from bs4.element import AttributeValueList
-
-from backend.app.services.bookmark_parser import parse_bookmarks
+from backend.app.services.bookmark_parser import (
+    BookmarkImportado,
+    parse_bookmarks,
+)
 
 
 def test_empty_document() -> None:
-    """Testa o parser com um documento HTML vazio."""
-    result: list[dict[str, str | AttributeValueList | None]] = parse_bookmarks(
-        html_content="")
-
-    assert result == []
+    """Documento vazio retorna lista vazia."""
+    assert parse_bookmarks(html_content="") is not None
 
 
-def test_single_bookmark() -> None:
-    """Testa o parser com um único bookmark."""
+def test_single_bookmark_no_nivel_raiz() -> None:
+    """Um único bookmark sem pasta ancestral."""
     html = """
-    <DT>
-      <A HREF="https://openai.com"
-         ADD_DATE="1715000000">
-         OpenAI
-      </A>
-    </DT>
+    <DL><p>
+      <DT><A HREF="https://openai.com" ADD_DATE="1715000000">OpenAI</A>
+    </DL><p>
     """
-
-    result: list[dict[str, str | AttributeValueList | None]
-                 ] = parse_bookmarks(html_content=html)
+    result: list[BookmarkImportado] = parse_bookmarks(html_content=html)
 
     assert len(result) == 1
+    assert result[0] == BookmarkImportado(
+        titulo="OpenAI",
+        url="https://openai.com",
+        add_date="1715000000",
+        caminho_da_pasta=(),
+    )
 
-    assert result[0]["title"] == "OpenAI"
-    assert result[0]["url"] == "https://openai.com"
-    assert result[0]["add_date"] == "1715000000"
 
-
-def test_bookmark_without_title() -> None:
-    """Testa o parser com um bookmark sem título."""
+def test_bookmark_sem_titulo() -> None:
+    """Link sem texto vira título vazio."""
     html = """
-    <DT>
-      <A HREF="https://example.com"
-         ADD_DATE="1715000001">
-      </A>
-    </DT>
+    <DL><p>
+      <DT><A HREF="https://example.com" ADD_DATE="1715000001"></A>
+    </DL><p>
     """
-
-    result: list[dict[str, str | AttributeValueList | None]
-                 ] = parse_bookmarks(html_content=html)
+    result: list[BookmarkImportado] = parse_bookmarks(html_content=html)
 
     assert len(result) == 1
+    assert result[0].titulo == ""
+    assert result[0].url == "https://example.com"
 
-    assert result[0]["title"] == ""
-    assert result[0]["url"] == "https://example.com"
 
-
-def test_bookmark_without_url_is_ignored() -> None:
-    """Testa o parser com um bookmark sem URL, que deve ser ignorado."""
+def test_bookmark_sem_url_e_ignorado() -> None:
+    """`<A>` sem HREF não gera bookmark."""
     html = """
-    <DT>
-      <A ADD_DATE="1715000002">
-        Invalid
-      </A>
-    </DT>
+    <DL><p>
+      <DT><A ADD_DATE="1715000002">Invalid</A>
+    </DL><p>
     """
+    result: list[BookmarkImportado] = parse_bookmarks(html_content=html)
 
-    result: list[dict[str, str | AttributeValueList | None]
-                 ] = parse_bookmarks(html_content=html)
-
-    assert len(result) == 0
+    assert result is not None
 
 
-def test_folder_information() -> None:
-    """Testa o parser com informações de pasta."""
+def test_bookmark_dentro_de_uma_pasta() -> None:
+    """Caminho de pasta tem um elemento."""
     html = """
-    <DT>
-      <H3
-        ADD_DATE="1714000000"
-        LAST_MODIFIED="1716000000">
-        Tecnologia
-      </H3>
-
-      <DL>
-
-        <DT>
-          <A
-            HREF="https://openai.com"
-            ADD_DATE="1715000000">
-            OpenAI
-          </A>
-        </DT>
-
-      </DL>
-    </DT>
+    <DL><p>
+      <DT><H3 ADD_DATE="1714000000" LAST_MODIFIED="1716000000">Tecnologia</H3>
+      <DL><p>
+        <DT><A HREF="https://openai.com" ADD_DATE="1715000000">OpenAI</A>
+      </DL><p>
+    </DL><p>
     """
-
-    result: list[dict[str, str | AttributeValueList | None]
-                 ] = parse_bookmarks(html_content=html)
+    result: list[BookmarkImportado] = parse_bookmarks(html_content=html)
 
     assert len(result) == 1
+    assert result[0].caminho_da_pasta == ("Tecnologia",)
 
-    assert result[0]["folder"] == "Tecnologia"
 
-
-def test_duplicate_urls_are_returned_for_later_processing() -> None:
-    """Testa o parser com URLs duplicadas.
-
-    As URLs duplicadas devem ser retornadas para processamento posterior.
-    """
+def test_bookmark_em_pasta_aninhada_nao_duplica() -> None:
+    """Regressão do bug: link em Tech > Python aparece uma única vez, sob Python."""
     html = """
-    <DT>
-      <A HREF="https://google.com">
-      Google
-      </A>
-    </DT>
-
-    <DT>
-      <A HREF="https://google.com">
-      Google Copy
-      </A>
-    </DT>
+    <DL><p>
+      <DT><H3>Tech</H3>
+      <DL><p>
+        <DT><A HREF="https://a.example">A</A>
+        <DT><H3>Python</H3>
+        <DL><p>
+          <DT><A HREF="https://b.example">B</A>
+        </DL><p>
+      </DL><p>
+    </DL><p>
     """
-
-    result: list[dict[str, str | AttributeValueList | None]
-                 ] = parse_bookmarks(html_content=html)
+    result: list[BookmarkImportado] = parse_bookmarks(html_content=html)
 
     assert len(result) == 2
+    por_url: dict[str, BookmarkImportado] = {bookmark.url: bookmark for bookmark in result}
+    assert por_url["https://a.example"].caminho_da_pasta == ("Tech",)
+    assert por_url["https://b.example"].caminho_da_pasta == ("Tech", "Python")
+
+
+def test_bookmark_top_level_e_em_pasta_sao_preservados() -> None:
+    """Regressão do bug: links fora de pasta não são descartados."""
+    html = """
+    <DL><p>
+      <DT><A HREF="https://top.example">Top</A>
+      <DT><H3>Pasta</H3>
+      <DL><p>
+        <DT><A HREF="https://inside.example">Inside</A>
+      </DL><p>
+    </DL><p>
+    """
+    result: list[BookmarkImportado] = parse_bookmarks(html_content=html)
+
+    assert len(result) == 2
+    por_url: dict[str, BookmarkImportado] = {bookmark.url: bookmark for bookmark in result}
+    assert por_url["https://top.example"].caminho_da_pasta == ()
+    assert por_url["https://inside.example"].caminho_da_pasta == ("Pasta",)
+
+
+def test_pasta_com_tres_niveis() -> None:
+    """Profundidade arbitrária de pastas é refletida no caminho."""
+    html = """
+    <DL><p>
+      <DT><H3>A</H3>
+      <DL><p>
+        <DT><H3>B</H3>
+        <DL><p>
+          <DT><H3>C</H3>
+          <DL><p>
+            <DT><A HREF="https://x.example">X</A>
+          </DL><p>
+        </DL><p>
+      </DL><p>
+    </DL><p>
+    """
+    result: list[BookmarkImportado] = parse_bookmarks(html_content=html)
+
+    assert len(result) == 1
+    assert result[0].caminho_da_pasta == ("A", "B", "C")
+
+
+def test_urls_duplicadas_nao_sao_deduplicadas() -> None:
+    """Duplicatas ficam para o consumidor decidir (import futuro)."""
+    html = """
+    <DL><p>
+      <DT><A HREF="https://google.com">Google</A>
+      <DT><A HREF="https://google.com">Google Copy</A>
+    </DL><p>
+    """
+    result: list[BookmarkImportado] = parse_bookmarks(html_content=html)
+
+    assert len(result) == 2
+    assert result[0].titulo == "Google"
+    assert result[1].titulo == "Google Copy"

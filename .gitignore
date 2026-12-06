@@ -1,25 +1,40 @@
 node_modules/
 dist/
-coverage/
 build/
-.env
+uploads/
+logs/
+.vscode/settings.json
+.DS_Store
+
+# Python
+*.pyc
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtualenv
+.venv
+.venv/
+venv/
+
+# Cobertura
+coverage/
+.coverage
+.coverage.*
+htmlcov/
+
+# Ambiente
 .env.*
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# SQLite local
 *.db
 *.sqlite
 *.sqlite3
-
-uploads/
-logs/
-
-.vscode/settings.json
-
-.DS_Store
-Thumbs.db
-.venv
-__pycache__/
-*.pyc
-bookmarks.db
-.coverage
-htmlcov/
-.ruff_cache/
-.mypy_cache/

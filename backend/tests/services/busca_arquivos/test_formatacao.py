@@ -3,7 +3,7 @@
 from datetime import UTC
 
 import pytest
-from app.services.busca_arquivos.formatacao import (
+from backend.app.services.busca_arquivos.formatacao import (
     formatar_data_a_partir_de_epoch,
     formatar_numero_com_separador_de_milhar,
     formatar_tamanho_em_bytes_legivel,
@@ -39,9 +39,7 @@ def test_numero_usa_ponto_como_separador_de_milhar(numero: int, esperado: str) -
         (1024**5, "1024,0 TB"),  # TB é a maior unidade: não existe PB
     ],
 )
-def test_tamanho_legivel_escolhe_unidade_e_usa_virgula(
-    tamanho_bytes: int, esperado: str
-) -> None:
+def test_tamanho_legivel_escolhe_unidade_e_usa_virgula(tamanho_bytes: int, esperado: str) -> None:
     """Escolhe a unidade pelo múltiplo de 1024 e usa vírgula decimal."""
     assert formatar_tamanho_em_bytes_legivel(tamanho_bytes=tamanho_bytes) == esperado
 

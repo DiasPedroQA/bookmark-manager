@@ -2,72 +2,75 @@
 
 """Parser de favoritos exportados de navegadores."""
 
+from dataclasses import dataclass
+
 from bs4 import BeautifulSoup
-from bs4._typing import _AtMostOneTag
-from bs4.element import AttributeValueList
+from bs4.element import AttributeValueList, Tag
 
 
-def parse_bookmarks(html_content: str) -> list[dict[str, str | AttributeValueList | None]]:
+@dataclass(frozen=True)
+class BookmarkImportado:
+    """Favorito extraído de um arquivo HTML exportado.
+
+    `caminho_da_pasta` é do mais externo ao mais interno: `("Tech", "Python")`
+    significa bookmark dentro da pasta Python, que está dentro de Tech.
+    Vazio = bookmark no nível raiz.
     """
-    Extrai favoritos de um HTML exportado.
+
+    titulo: str
+    url: str
+    add_date: str
+    caminho_da_pasta: tuple[str, ...]
+
+
+def _caminho_de_pastas(a_tag: Tag) -> tuple[str, ...]:
+    """Retorna o caminho de pastas ancestrais do link, do mais externo ao interno."""
+    pastas: list[str] = []
+    for dl in a_tag.find_parents("dl"):
+        dt: Tag | None = dl.find_parent("dt")
+        if dt is None:
+            continue
+        h3: Tag | None = dt.find("h3", recursive=False)
+        if h3 is None:
+            continue
+        pastas.append(h3.get_text(strip=True))
+    return tuple(reversed(pastas))
+
+
+def parse_bookmarks(html_content: str) -> list[BookmarkImportado]:
+    """Extrai favoritos de um HTML exportado.
+
+    Percorre **todos** os `<a>` do documento, indistintamente, e calcula o
+    caminho de pastas de cada um via ancestrais. Não duplica links de subpastas
+    nem descarta links no nível raiz.
 
     Args:
-        html_content:
-            Conteúdo bruto do arquivo HTML.
+        html_content: Conteúdo bruto do arquivo HTML.
 
     Returns:
-        Lista de favoritos encontrados.
+        Lista de favoritos encontrados, em ordem de aparição no documento.
     """
     if not html_content:
         return []
 
-    soup = BeautifulSoup(
-        markup=html_content,
-        features="html.parser"
-    )
+    soup = BeautifulSoup(markup=html_content, features="html.parser")
 
-    bookmarks: list[dict[str, str | AttributeValueList | None]] = []
-
-    current_folder: str = ""
-
-    for h3 in soup.find_all(name="h3"):
-
-        current_folder = h3.get_text(strip=True)
-
-        dl: _AtMostOneTag | None = h3.find_next(name="dl")
-
-        if not dl:
+    bookmarks: list[BookmarkImportado] = []
+    for a_tag in soup.find_all("a"):
+        url: str | AttributeValueList | None = a_tag.get("href")
+        if not isinstance(url, str) or not url:
             continue
 
-        for a in dl.find_all(name="a"):
+        add_date_raw: str | AttributeValueList | None = a_tag.get("add_date")
+        add_date: str = add_date_raw if isinstance(add_date_raw, str) else ""
 
-            url: str | AttributeValueList | None = a.get("href")
-
-            if not url:
-                continue
-
-            bookmarks.append({
-                "title": a.get_text(strip=True),
-                "url": url,
-                "add_date": a.get("add_date", ""),
-                "folder": current_folder
-            })
-
-    if bookmarks:
-        return bookmarks
-
-    for a in soup.find_all(name="a"):
-
-        url: str | AttributeValueList | None = a.get("href")
-
-        if not url:
-            continue
-
-        bookmarks.append({
-            "title": a.get_text(strip=True),
-            "url": url,
-            "add_date": a.get("add_date", ""),
-            "folder": ""
-        })
+        bookmarks.append(
+            BookmarkImportado(
+                titulo=a_tag.get_text(strip=True),
+                url=url,
+                add_date=add_date,
+                caminho_da_pasta=_caminho_de_pastas(a_tag),
+            )
+        )
 
     return bookmarks

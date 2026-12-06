@@ -4,45 +4,35 @@
 
 from pathlib import Path
 
+from backend.app.services.busca_arquivos.busca import buscar_arquivos
+from backend.app.services.busca_arquivos.modelos import ConfiguracaoDeBusca, ResultadoDaBusca
+
 
 def list_directories(path: str) -> list[Path]:
-    """
-    Lista diretórios contidos em um caminho.
-    """
+    """Lista diretórios contidos em um caminho."""
     return [item for item in Path(path).iterdir() if item.is_dir()]
 
 
-
 def list_html_files(path: str) -> list[dict[str, str]]:
-    """
-    Lista arquivos HTML encontrados
-    em um diretório.
+    """Lista arquivos HTML encontrados em um diretório.
+
+    Delega a varredura para `busca_arquivos`, garantindo o mesmo tratamento
+    de permissões, symlinks e casos de borda que o resto da aplicação usa.
 
     Args:
-        path:
-            Caminho do diretório.
+        path: Caminho do diretório.
 
     Returns:
-        Lista de arquivos encontrados.
+        Lista de arquivos encontrados, cada um com `name` e `path`.
     """
-
-    directory = Path(path)
-
-    if not directory.exists():
-        raise FileNotFoundError(path)
-
-    html_files: list[dict[str, str]] = []
-
-    for file in directory.iterdir():
-        if (
-            file.is_file()
-            and file.suffix.lower() == ".html"
-        ):
-            html_files.append(
-                {
-                    "name": file.name,
-                    "path": str(file),
-                }
-            )
-
-    return html_files
+    resultado: ResultadoDaBusca = buscar_arquivos(
+        configuracao=ConfiguracaoDeBusca(
+            pasta_raiz=Path(path),
+            extensoes=".html",
+            profundidade_maxima=0,
+        )
+    )
+    return [
+        {"name": arquivo.caminho.name, "path": str(arquivo.caminho)}
+        for arquivo in resultado.arquivos_encontrados
+    ]

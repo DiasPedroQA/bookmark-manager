@@ -1,25 +1,16 @@
-"""Arquivo de teste para a rota de saúde da aplicação."""
-
-import sys
-from pathlib import Path
+"""Teste da rota de saúde da aplicação."""
 
 from fastapi.testclient import TestClient
 
-from backend.main import app
-
-ROOT: Path = Path(__file__).resolve().parent.parent
-
-sys.path.insert(0, str(ROOT))
+from backend.app.main import app
 
 client = TestClient(app)
 
 
 def test_health() -> None:
-    """Testa a rota de saúde da aplicação."""
+    """Verifica que /health responde UP e identifica o backend."""
     response = client.get("/health")
-
     assert response.status_code == 200
-
     data = response.json()
-
     assert data["status"] == "UP"
+    assert data["backend"] == "python-fastapi"

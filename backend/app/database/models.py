@@ -1,4 +1,13 @@
-"""Arquivo de modelos do banco de dados."""
+"""Modelos ORM — schema-alvo para quando a persistência for implementada.
+
+Ainda não conectados a nenhuma engine. Ver `app/config.py` para `DATABASE_URL`.
+
+Quando a persistência for ativada:
+  - criar `app/database/connection.py` com engine/session
+  - criar `app/repositories/` com queries
+  - gerar migration (Alembic)
+  - converter `add_date: str` para `datetime` no parser ou no repositório
+"""
 
 from datetime import datetime
 
@@ -11,6 +20,7 @@ class Base(DeclarativeBase):
 
 class Folder(Base):
     """Representa uma pasta importada do navegador."""
+
     __tablename__ = "folders"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -21,6 +31,7 @@ class Folder(Base):
 
 class Bookmark(Base):
     """Representa um favorito importado."""
+
     __tablename__ = "bookmarks"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -32,6 +43,7 @@ class Bookmark(Base):
 
 class ImportHistory(Base):
     """Representa o histórico de importações."""
+
     __tablename__ = "import_history"
 
     id: Mapped[int] = mapped_column(primary_key=True)

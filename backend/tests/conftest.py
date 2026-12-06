@@ -1,4 +1,8 @@
-"""Arquivo de configuração do pytest."""
+"""Fixtures e configuração compartilhada do pytest.
+
+O caminho de importação do pacote `backend` é resolvido por
+`[tool.pytest.ini_options] pythonpath = [".."]` no `pyproject.toml`.
+"""
 
 import sys
 from pathlib import Path
