@@ -42,6 +42,8 @@ O projeto utiliza uma arquitetura separada entre frontend e backend, com comunic
 | SQLAlchemy | Mapeamento objeto-relacional (ORM) |
 | SQLite     | Banco de dados local               |
 | Pytest     | Testes automatizados do backend    |
+| Ruff       | Lint                               |
+| Mypy       | Checagem estática de tipos         |
 
 ### 2.3. Processamento de Arquivos
 
@@ -53,29 +55,42 @@ O projeto utiliza uma arquitetura separada entre frontend e backend, com comunic
 
 ## 📂 3. Estrutura do Projeto
 
-```
 bookmark-manager/
 │
 ├── backend/
-│   ├── app/
-│   │   ├── api/              # Endpoints e rotas da API
-│   │   ├── database/         # Configuração e acesso ao banco
-│   │   └── services/         # Regras de negócio e processamento
-│   │
-│   ├── tests/                # Testes automatizados do backend
-│   ├── main.py               # Inicialização da API
-│   └── requirements.txt      # Dependências Python
+│ ├── app/
+│ │ ├── api/ # Routers FastAPI (health, filesystem, bookmarks)
+│ │ ├── database/ # Modelos ORM (SQLAlchemy) — sem engine por enquanto
+│ │ ├── schemas/ # DTOs Pydantic
+│ │ ├── services/
+│ │ │ ├── busca_arquivos/ # Motor de varredura de diretórios
+│ │ │ ├── bookmark_parser.py # Parser de HTML exportado
+│ │ │ └── filesystem_service.py
+│ │ ├── config.py # Configuração via variáveis de ambiente
+│ │ └── main.py # Entrypoint FastAPI
+│ │
+│ ├── tests/ # Testes automatizados (pytest)
+│ ├── pyproject.toml # Config unificada: ruff, mypy, pytest, coverage
+│ ├── requirements.txt
+│ └── requirements-dev.txt
 │
 ├── frontend/
-│   ├── src/                  # Código-fonte da interface
-│   ├── tests/                # Testes automatizados do frontend
-│   └── package.json          # Dependências e scripts
+│ ├── src/ # Código-fonte da interface
+│ ├── tests/ # Testes automatizados (vitest)
+│ ├── package.json
+│ └── vite.config.js # Configurado com proxy → backend
 │
-├── docs/                     # Documentação do projeto
+├── docs/
+│ ├── adr/ # Architecture Decision Records
+│ ├── checklists/
+│ ├── risks/
+│ └── test-plan/
 │
-├── Makefile                  # Atalhos para comandos de desenvolvimento
-└── README.md                 # Documentação principal
-```
+├── .github/workflows/ci.yml # CI: ruff + mypy + pytest + vitest + eslint
+├── Makefile # Atalhos (make help para listar)
+└── README.md
+
+text
 
 ---
 
@@ -83,91 +98,84 @@ bookmark-manager/
 
 ### 4.1. Pré-requisitos
 
-- Python 3
-- Node.js e npm
+- Python 3.12+
+- Node.js 22+ e npm
 - Make
 - Git
 
 ### 4.2. Configuração do Backend
 
-Acesse a pasta do backend:
+Da raiz do projeto:
+make install
 
-```
-cd backend
-```
+text
 
-Crie o ambiente virtual:
-
-```
-python3 -m venv .venv
-```
-
-Ative o ambiente virtual:
-
-**Linux / macOS:**
-
-```
-source .venv/bin/activate
-```
-
-Instale as dependências:
-
-```
-pip install -r requirements.txt
-```
+Cria `backend/.venv` (se não existir) e instala `requirements-dev.txt`.
 
 ### 4.3. Configuração do Frontend
 
-Acesse a pasta do frontend:
-
-```
 cd frontend
-```
-
-Instale as dependências:
-
-```
 npm install
-```
+
+text
 
 ---
 
 ## ▶️ 5. Execução e Comandos
 
-Os comandos abaixo devem ser executados na raiz do projeto.
+Todos os comandos devem ser executados **na raiz do projeto**. Rode `make` (ou `make help`) para listar.
 
 ### 5.1. Verificação do Ambiente
 
-```
 make doctor
-```
 
-Verifica as condições básicas do ambiente de desenvolvimento.
+text
 
-### 5.2. Executar o Backend
+Verifica Python, Node, npm, Make e presença do `.venv`.
 
-```
-make api
-```
+### 5.2. Qualidade (lint + typecheck + testes)
 
-A API ficará disponível em:
+make check # ruff + mypy + pytest (rápido, ~1s)
+make lint # apenas ruff
+make typecheck # apenas mypy
+make test # apenas pytest (backend)
+make test-frontend # apenas vitest
+make test-all # backend + frontend
+make coverage # pytest --cov + HTML em backend/htmlcov/
 
-- **API:** [http://127.0.0.1:8000](http://127.0.0.1:8000)
-- **Documentação Swagger:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+text
 
-### 5.3. Executar o Frontend
+### 5.3. Executar o Backend
 
-```
+make serve
+
+text
+
+A API fica disponível em:
+
+- **API:** <http://127.0.0.1:8000>
+- **Documentação Swagger:** <http://127.0.0.1:8000/docs>
+- **OpenAPI JSON:** <http://127.0.0.1:8000/openapi.json>
+
+### 5.4. Executar o Frontend
+
 make ui
-```
 
-### 5.4. Executar os Testes
+text
 
-| Comando              | Descrição                     |
-| -------------------- | ----------------------------- |
-| `make test-backend`  | Executa os testes do backend  |
-| `make test-frontend` | Executa os testes do frontend |
-| `make test`          | Executa todos os testes       |
+O Vite serve em <http://localhost:5173>. Requisições para `/api/*` são proxiadas para `http://127.0.0.1:8000` — **CORS não entra em jogo em desenvolvimento**.
+
+### 5.5. Variáveis de Ambiente
+
+Copie `backend/.env.example` para `backend/.env` (não versionado) e ajuste conforme necessário:
+
+| Variável | Padrão | Descrição |
+| --- | --- | --- |
+| `APP_NAME` | `Bookmark Manager` | Nome exposto nos metadados da API |
+| `APP_ENV` | `dev` | Ambiente (`dev`, `prod`) |
+| `DATABASE_URL` | `sqlite:///./bookmarks.db` | Conexão SQLite (ainda não usada — ver ADR-0003) |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Origens permitidas para CORS (separadas por vírgula) |
+| `MAX_UPLOAD_BYTES` | `10485760` (10 MB) | Limite de upload de arquivo |
 
 ---
 
@@ -175,92 +183,128 @@ make ui
 
 ### 6.1. Docstrings
 
-Todos os módulos Python devem possuir uma docstring de módulo, descrevendo sua responsabilidade.
+Todos os módulos Python devem possuir uma docstring de módulo, descrevendo sua responsabilidade. Formato: Google Style (validado por `ruff` via `convention = "google"`).
 
 **Exemplo:**
 
-```
-"""
-Bookmark parser services.
-
-Contém funções responsáveis pela interpretação
-de favoritos exportados por navegadores.
-"""
-```
-
-### 6.2. Funções Públicas
-
+```python
+"""Parser de favoritos exportados de navegadores."""
+6.2. Funções Públicas
 Todas as funções públicas devem possuir docstrings explicando sua finalidade, parâmetros e retorno.
 
-**Exemplo:**
+Exemplo:
 
-```
-def parse_bookmarks(html_content: str) -> list:
-    """
-    Extrai favoritos de um HTML exportado.
+python
+def parse_bookmarks(html_content: str) -> list[BookmarkImportado]:
+    """Extrai favoritos de um HTML exportado.
 
     Args:
-        html_content:
-            Conteúdo bruto do HTML.
+        html_content: Conteúdo bruto do arquivo HTML.
 
     Returns:
         Lista de favoritos encontrados.
     """
-```
-
----
-
-## 🔒 7. Diretrizes de Privacidade e Segurança
-
+🔒 7. Diretrizes de Privacidade e Segurança
 A privacidade é um requisito fundamental da arquitetura do Bookmark Manager.
 
-- Os favoritos devem ser armazenados exclusivamente no ambiente local.
-- Nenhum dado dos favoritos deve ser enviado para serviços externos.
-- A aplicação deve funcionar sem dependência de APIs externas ou serviços em nuvem.
-- Os arquivos HTML originais devem permanecer intactos.
-- A importação deve ser autorizada pelo usuário e limitada aos arquivos permitidos.
-- A aplicação deve evitar duplicações durante importações recorrentes.
-- O acesso aos arquivos deve respeitar as permissões do sistema operacional.
+Os favoritos devem ser armazenados exclusivamente no ambiente local.
 
----
+Nenhum dado dos favoritos deve ser enviado para serviços externos.
 
-## 📊 8. Status do Desenvolvimento
+A aplicação deve funcionar sem dependência de APIs externas ou serviços em nuvem.
 
-### 8.1. Concluído
+Os arquivos HTML originais devem permanecer intactos.
 
-- Estrutura inicial do projeto.
-- Backend com FastAPI.
-- Frontend com React e Vite.
-- Banco de dados SQLite configurado.
-- Ambiente inicial de testes.
-- Primeiros testes do parser de favoritos.
+A importação deve ser autorizada pelo usuário e limitada aos arquivos permitidos.
 
-### 8.2. Em Desenvolvimento
+A aplicação deve evitar duplicações durante importações recorrentes.
 
-- Parser completo de favoritos HTML.
-- Persistência dos favoritos no SQLite.
-- Fluxo de importação de bookmarks.
-- Identificação e tratamento de duplicidades.
+O acesso aos arquivos deve respeitar as permissões do sistema operacional.
 
----
+📊 8. Status do Desenvolvimento
+8.1. Concluído
+Estrutura inicial do projeto.
 
-## 🗺️ 9. Evolução do Projeto
+Backend FastAPI com routers registrados (health, filesystem, bookmarks).
 
-O desenvolvimento seguirá uma evolução incremental, priorizando a confiabilidade da importação e a integridade dos dados antes da expansão das funcionalidades de organização e gerenciamento.
+Frontend com React + Vite + proxy de dev para a API.
+
+Modelos ORM definidos (SQLAlchemy) — schema-alvo, sem engine/conexão ainda.
+
+Parser de favoritos HTML corrigido e testado (incluindo pastas aninhadas).
+
+Endpoint POST /api/bookmarks/import funcional (parse + retorno JSON, sem persistência).
+
+90 testes no backend, 92% de cobertura; ruff + mypy verdes.
+
+CI no GitHub Actions (backend + frontend).
+
+CORS configurável, limite de upload, testes de contrato OpenAPI.
+
+8.2. Em Desenvolvimento / Próximas Etapas
+Persistência dos favoritos em SQLite (engine + repositories + migrations).
+
+Fluxo de importação com armazenamento (hoje só parse + retorno).
+
+Identificação e tratamento de duplicidades entre imports.
+
+Integração end-to-end: UI envia HTML, backend persiste, UI lista favoritos salvos.
+
+🗺️ 9. Evolução do Projeto
+O desenvolvimento segue uma evolução incremental, priorizando a confiabilidade da importação e a integridade dos dados antes da expansão das funcionalidades de organização e gerenciamento.
 
 As próximas evoluções contemplam:
 
-- Organização automática por categorias.
-- Sugestões inteligentes de agrupamento.
-- Pesquisa e filtragem de favoritos.
-- Gerenciamento de favoritos e pastas.
-- Experiência de utilização via navegador e aplicação desktop.
-- Ampliação da cobertura de testes automatizados.
+Organização automática por categorias.
+
+Sugestões inteligentes de agrupamento.
+
+Pesquisa e filtragem de favoritos.
+
+Gerenciamento de favoritos e pastas.
+
+Experiência de utilização via navegador e aplicação desktop.
+
+Ampliação da cobertura de testes automatizados.
+
+📄 10. Licença e Finalidade
+Uso pessoal e educacional.
+
+O Bookmark Manager é um projeto de desenvolvimento pessoal, sem finalidade comercial definida.
+
+text
+
+**Principais correções:**
+
+| Antes | Depois |
+|---|---|
+| `backend/main.py` na estrutura | `backend/app/main.py` |
+| `make doctor`, `make api`, `make ui`, `make test-*` (não existiam) | **novos targets no Makefile** (ver abaixo) |
+| "SQLite configurado" | "schema ORM definido; **sem engine** ainda" |
+| "make api" | "make serve" |
+| Sem menção a proxy/CORS | seção 5.4 e 5.5 documentando ambos |
+| Sem env vars documentadas | tabela completa com defaults |
 
 ---
 
-## 📄 10. Licença e Finalidade
+# 7i.1 — `Makefile` (addendum)
 
-**Uso pessoal e educacional.**
+Pra o README não mentir, adicionar 4 targets ao Makefile:
 
-O Bookmark Manager é um projeto de desenvolvimento pessoal, sem finalidade comercial definida.
+```makefile
+# adicionar após o target `serve`, antes do `clean`:
+
+ui:
+ cd frontend && npm run dev
+
+test-frontend:
+ cd frontend && npm test
+
+test-all: test test-frontend
+
+doctor:
+    @echo "Python:  $$(python3 --version 2>&1 || echo '❌ faltando')"
+    @echo "Node:    $$(node --version 2>&1 || echo '❌ faltando')"
+    @echo "npm:     $$(npm --version 2>&1 || echo '❌ faltando')"
+    @echo "make:    $$(make --version 2>&1 | head -1 || echo '❌ faltando')"
+    @test -d $(VENV) && echo "venv:    ✅ $(VENV)" || echo "venv:    ❌ rode 'make install'"

@@ -1,6 +1,11 @@
 # ADR-0001
 
-## Decisão
+## Status
+
+**Superseded por [ADR-0002](0002-python-backend.md)** quanto ao backend (Node/Express → Python/FastAPI).
+A decisão sobre SQLite continua válida.
+
+## Decisão original
 
 Usar:
 
@@ -12,9 +17,7 @@ Usar:
 
 ## Motivo
 
-Aplicação local.
-Offline.
-Portável.
+Aplicação local. Offline. Portável.
 
 ## Consequências
 
