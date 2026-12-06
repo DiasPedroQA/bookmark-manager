@@ -2,7 +2,9 @@
 
 from fastapi.testclient import TestClient
 from httpx import Response
+from pytest import MonkeyPatch
 
+from backend.app import config
 from backend.app.main import app
 
 client = TestClient(app)
@@ -75,7 +77,7 @@ def test_import_rejeita_arquivo_vazio() -> None:
 
 def test_import_rejeita_nao_utf8() -> None:
     """Bytes que não decodificam em UTF-8 viram 400."""
-    response: Response = _post_html(b"\xff\xfe\x00\x00")
+    response: Response = _post_html(conteudo=b"\xff\xfe\x00\x00")
     assert response.status_code == 400
     assert "UTF-8" in response.json()["detail"]
 
@@ -100,3 +102,12 @@ def _post_html(conteudo: bytes, filename: str = "bookmarks.html") -> Response:
         "/api/bookmarks/import",
         files={"file": (filename, conteudo, "text/html")},
     )
+
+
+def test_import_rejeita_arquivo_acima_do_limite(monkeypatch: MonkeyPatch) -> None:
+    """Arquivo maior que `MAX_UPLOAD_BYTES` vira 413."""
+    monkeypatch.setattr(config, "MAX_UPLOAD_BYTES", 50)
+    html: bytes = b"<html>" + (b"x" * 100) + b"</html>"
+    response: Response = _post_html(html)
+    assert response.status_code == 413
+    assert "limite" in response.json()["detail"]

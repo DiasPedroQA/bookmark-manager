@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, File, HTTPException, UploadFile, status
 
+from backend.app import config
 from backend.app.schemas.bookmark import (
     BookmarkImportadoSchema,
     ImportResultadoSchema,
@@ -35,6 +36,17 @@ def import_bookmarks(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Arquivo deve ter extensão {' ou '.join(_EXTENSOES_ACEITAS)}",
+        )
+
+    file.file.seek(0, 2)
+    tamanho = file.file.tell()
+    file.file.seek(0)
+    if tamanho > config.MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail=(
+                f"Arquivo excede o limite de {config.MAX_UPLOAD_BYTES} bytes ({tamanho} recebidos)"
+            ),
         )
 
     conteudo_bytes = file.file.read()

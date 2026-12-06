@@ -1,10 +1,20 @@
+# Dependências e build do frontend
 node_modules/
 dist/
 build/
+
+# Artefatos de execução
 uploads/
 logs/
-.vscode/settings.json
+*.log
+
+# SO
 .DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
 
 # Python
 *.pyc
@@ -16,23 +26,21 @@ __pycache__/
 .ruff_cache/
 
 # Virtualenv
-.venv
 .venv/
 venv/
 
 # Cobertura
 coverage/
+htmlcov/
 .coverage
 .coverage.*
-htmlcov/
 
-# Ambiente
-.env.*
+# Ambiente — .env NÃO é comitado, mas .env.example SIM
 .env
-
-# IDE
-.vscode/
-.idea/
+.env.local
+.env.*.local
+!.env.example
+!.env.*.example
 
 # SQLite local
 *.db
