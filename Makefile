@@ -42,7 +42,12 @@ coverage:
 	cd $(BACKEND) && .venv/bin/pytest \
 		--cov --cov-report=term-missing --cov-report=html
 
-check: lint typecheck test
+ui:
+	cd frontend && npm run dev
+
+check: clean lint typecheck test coverage
+
+check-run: check serve
 
 serve:
 	cd $(BACKEND) && .venv/bin/uvicorn backend.app.main:app --reload --app-dir ..

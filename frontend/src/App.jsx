@@ -1,10 +1,7 @@
+import ImportPage from './pages/ImportPage'
+
 function App() {
-  return (
-    <>
-      <h1>Bookmark Manager</h1>
-      <p>Primeira versão funcionando</p>
-    </>
-  );
+  return <ImportPage />
 }
 
-export default App;
+export default App
