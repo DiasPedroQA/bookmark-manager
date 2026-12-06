@@ -24,7 +24,7 @@ def _eh_oculto(caminho: Path) -> bool:
     if os.name != "nt":
         return False
     try:
-        info = caminho.stat()
+        info: os.stat_result = caminho.stat()
     except OSError:
         return False
     attrs: int = getattr(info, "st_file_attributes", 0)
@@ -33,7 +33,7 @@ def _eh_oculto(caminho: Path) -> bool:
 
 def _profundidade_relativa(dirpath: str, raiz: str) -> int:
     """`raiz` → 0; `raiz/a` → 1; `raiz/a/b` → 2…."""
-    rel = os.path.relpath(dirpath, raiz)
+    rel: str = os.path.relpath(dirpath, raiz)
     return 0 if rel == "." else rel.count(os.sep) + 1
 
 
@@ -68,11 +68,11 @@ def _arquivo_se_casa(
     """Retorna o `ArquivoEncontrado` se a extensão casar, `None` caso contrário."""
     if Path(nome).suffix.lower() not in configuracao.extensoes_normalizadas:
         return None
-    caminho = Path(dirpath) / nome
+    caminho: Path = Path(dirpath) / nome
     if not configuracao.incluir_arquivos_ocultos and _eh_oculto(caminho):
         return None
     try:
-        info = caminho.stat()
+        info: os.stat_result = caminho.stat()
     except OSError:
         return None  # sumiu entre o walk e o stat, ou sem permissão
     return ArquivoEncontrado(
@@ -100,22 +100,23 @@ def buscar_arquivos(configuracao: ConfiguracaoDeBusca) -> ResultadoDaBusca:
     `followlinks` reflete `seguir_symlinks`; `topdown=True` é obrigatório para
     que a podagem via `dirnames[:]` funcione.
     """
-    raiz = os.path.normpath(os.fspath(configuracao.pasta_raiz))
+    raiz: str = os.path.normpath(os.fspath(configuracao.pasta_raiz))
     if not os.path.isdir(raiz):
         raise ValueError(f"Raiz não é uma pasta: {raiz}")
 
-    resultado = ResultadoDaBusca()
+    resultado: ResultadoDaBusca = ResultadoDaBusca()
 
     for dirpath, dirnames, filenames in os.walk(
-        raiz, topdown=True, followlinks=configuracao.seguir_symlinks
+        top=raiz, topdown=True, followlinks=configuracao.seguir_symlinks
     ):
-        profundidade = _profundidade_relativa(dirpath, raiz)
+        profundidade: int = _profundidade_relativa(dirpath, raiz)
         _podar(dirnames, dirpath, configuracao, profundidade)
         resultado.pastas_visitadas += 1
 
         for nome in filenames:
             resultado.arquivos_analisados += 1
-            achado = _arquivo_se_casa(dirpath, nome, configuracao, profundidade)
+            achado: ArquivoEncontrado | None = _arquivo_se_casa(
+                dirpath, nome, configuracao, profundidade)
             if achado is None:
                 continue
             resultado.arquivos_encontrados.append(achado)

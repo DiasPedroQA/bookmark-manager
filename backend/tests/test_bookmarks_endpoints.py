@@ -96,18 +96,18 @@ def test_import_aceita_bom_utf8() -> None:
     assert response.json()["total"] == 1
 
 
+def test_import_rejeita_arquivo_acima_do_limite(monkeypatch: MonkeyPatch) -> None:
+    """Arquivo maior que `MAX_UPLOAD_BYTES` vira 413."""
+    monkeypatch.setattr(config, "MAX_UPLOAD_BYTES", 50)
+    html: bytes = b"<html>" + (b"x" * 100) + b"</html>"
+    response: Response = _post_html(conteudo=html)
+    assert response.status_code == 413
+    assert "limite" in response.json()["detail"]
+
+
 def _post_html(conteudo: bytes, filename: str = "bookmarks.html") -> Response:
     """Atalho para o POST com upload multipart."""
     return client.post(
         "/api/bookmarks/import",
         files={"file": (filename, conteudo, "text/html")},
     )
-
-
-def test_import_rejeita_arquivo_acima_do_limite(monkeypatch: MonkeyPatch) -> None:
-    """Arquivo maior que `MAX_UPLOAD_BYTES` vira 413."""
-    monkeypatch.setattr(config, "MAX_UPLOAD_BYTES", 50)
-    html: bytes = b"<html>" + (b"x" * 100) + b"</html>"
-    response: Response = _post_html(html)
-    assert response.status_code == 413
-    assert "limite" in response.json()["detail"]

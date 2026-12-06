@@ -7,7 +7,7 @@ from backend.app.schemas.bookmark import (
     BookmarkImportadoSchema,
     ImportResultadoSchema,
 )
-from backend.app.services.bookmark_parser import parse_bookmarks
+from backend.app.services.bookmark_parser import BookmarkImportado, parse_bookmarks
 
 router = APIRouter(
     prefix="/api/bookmarks",
@@ -24,14 +24,14 @@ _EXTENSOES_ACEITAS: tuple[str, ...] = (".html", ".htm")
     summary="Importa bookmarks de um HTML exportado do navegador",
 )
 def import_bookmarks(
-    file: UploadFile = File(..., description="Arquivo HTML exportado"),  # noqa: B008
+    file: UploadFile = File(default=..., description="Arquivo HTML exportado"),  # noqa: B008
 ) -> ImportResultadoSchema:
     """Extrai os bookmarks de um arquivo HTML exportado por um navegador.
 
     Não persiste nada — apenas parseia e devolve os bookmarks encontrados.
     Persistência virá em uma próxima iteração (ver `app/database/models.py`).
     """
-    nome = file.filename or ""
+    nome: str = file.filename or ""
     if not nome.lower().endswith(_EXTENSOES_ACEITAS):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -39,7 +39,7 @@ def import_bookmarks(
         )
 
     file.file.seek(0, 2)
-    tamanho = file.file.tell()
+    tamanho: int = file.file.tell()
     file.file.seek(0)
     if tamanho > config.MAX_UPLOAD_BYTES:
         raise HTTPException(
@@ -49,7 +49,7 @@ def import_bookmarks(
             ),
         )
 
-    conteudo_bytes = file.file.read()
+    conteudo_bytes: bytes = file.file.read()
     if not conteudo_bytes:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -57,14 +57,14 @@ def import_bookmarks(
         )
 
     try:
-        html = conteudo_bytes.decode("utf-8-sig")
+        html: str = conteudo_bytes.decode(encoding="utf-8-sig")
     except UnicodeDecodeError as erro:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Arquivo não é UTF-8 válido: {erro}",
         ) from erro
 
-    bookmarks = parse_bookmarks(html_content=html)
+    bookmarks: list[BookmarkImportado] = parse_bookmarks(html_content=html)
     return ImportResultadoSchema(
         total=len(bookmarks),
         bookmarks=[
