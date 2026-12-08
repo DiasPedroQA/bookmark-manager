@@ -3,8 +3,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app import config
-from backend.app.api import bookmarks, filesystem, health
+from app import config
+from app.api import bookmarks, filesystem, health
 
 app = FastAPI(
     title="Bookmark Manager",

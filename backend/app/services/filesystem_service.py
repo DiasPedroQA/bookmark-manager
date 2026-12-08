@@ -4,8 +4,8 @@
 
 from pathlib import Path
 
-from backend.app.services.busca_arquivos.busca import buscar_arquivos
-from backend.app.services.busca_arquivos.modelos import ConfiguracaoDeBusca, ResultadoDaBusca
+from app.services.busca_arquivos.busca import buscar_arquivos
+from app.services.busca_arquivos.modelos import ConfiguracaoDeBusca, ResultadoDaBusca
 
 
 def list_directories(path: str) -> list[Path]:

@@ -4,11 +4,11 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from backend.app.services.busca_arquivos.constantes import PASTAS_IGNORADAS_PADRAO
-from backend.app.services.busca_arquivos.formatacao import (
+from app.services.busca_arquivos.constantes import PASTAS_IGNORADAS_PADRAO
+from app.services.busca_arquivos.formatacao import (
     normalizar_extensoes_de_arquivo as normalizar_extensoes,
 )
-from backend.app.services.busca_arquivos.formatacao import (
+from app.services.busca_arquivos.formatacao import (
     normalizar_termos_de_texto as _normalizar_termos,
 )
 

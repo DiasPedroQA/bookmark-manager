@@ -2,12 +2,12 @@
 
 from fastapi import APIRouter, File, HTTPException, UploadFile, status
 
-from backend.app import config
-from backend.app.schemas.bookmark import (
+from app import config
+from app.schemas.bookmark import (
     BookmarkImportadoSchema,
     ImportResultadoSchema,
 )
-from backend.app.services.bookmark_parser import BookmarkImportado, parse_bookmarks
+from app.services.bookmark_parser import BookmarkImportado, parse_bookmarks
 
 router = APIRouter(
     prefix="/api/bookmarks",

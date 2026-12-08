@@ -4,7 +4,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 
-from backend.app.services.filesystem_service import list_directories, list_html_files
+from app.services.filesystem_service import list_directories, list_html_files
 
 router = APIRouter(prefix="/api/filesystem", tags=["filesystem"])
 

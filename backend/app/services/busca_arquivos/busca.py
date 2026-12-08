@@ -6,7 +6,7 @@ import os
 import stat
 from pathlib import Path
 
-from backend.app.services.busca_arquivos.modelos import (
+from app.services.busca_arquivos.modelos import (
     ArquivoEncontrado,
     ConfiguracaoDeBusca,
     ResultadoDaBusca,

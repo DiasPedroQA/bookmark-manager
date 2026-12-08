@@ -4,8 +4,8 @@ from fastapi.testclient import TestClient
 from httpx import Response
 from pytest import MonkeyPatch
 
-from backend.app import config
-from backend.app.main import app
+from app import config
+from app.main import app
 
 client = TestClient(app)
 

@@ -5,8 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from backend.app.services.busca_arquivos.busca import buscar_arquivos
-from backend.app.services.busca_arquivos.modelos import (
+
+from app.services.busca_arquivos.busca import buscar_arquivos
+from app.services.busca_arquivos.modelos import (
     ConfiguracaoDeBusca,
     ResultadoDaBusca,
 )

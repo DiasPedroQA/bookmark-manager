@@ -4,8 +4,9 @@ from dataclasses import FrozenInstanceError
 from pathlib import Path
 
 import pytest
-from backend.app.services.busca_arquivos.constantes import PASTAS_IGNORADAS_PADRAO
-from backend.app.services.busca_arquivos.modelos import (
+
+from app.services.busca_arquivos.constantes import PASTAS_IGNORADAS_PADRAO
+from app.services.busca_arquivos.modelos import (
     ArquivoEncontrado,
     ConfiguracaoDeBusca,
     ConteudoExtraido,

@@ -1,6 +1,6 @@
 """Testes do parser de bookmarks."""
 
-from backend.app.services.bookmark_parser import (
+from app.services.bookmark_parser import (
     BookmarkImportado,
     parse_bookmarks,
 )

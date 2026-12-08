@@ -3,7 +3,8 @@
 from datetime import UTC
 
 import pytest
-from backend.app.services.busca_arquivos.formatacao import (
+
+from app.services.busca_arquivos.formatacao import (
     formatar_data_a_partir_de_epoch,
     formatar_numero_com_separador_de_milhar,
     formatar_tamanho_em_bytes_legivel,

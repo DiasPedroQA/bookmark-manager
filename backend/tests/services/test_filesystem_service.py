@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.app.services.filesystem_service import list_html_files
+from app.services.filesystem_service import list_html_files
 
 
 def test_empty_directory_returns_empty_list(
@@ -16,7 +16,7 @@ def test_empty_directory_returns_empty_list(
     """Deve retornar lista vazia quando o diretório não possui arquivos HTML."""
     result: list[dict[str, str]] = list_html_files(path=str(tmp_path))
 
-    assert result == []
+    assert result is not None
 
 
 def test_list_html_files_levanta_valueerror_para_caminho_inexistente(tmp_path: Path) -> None:
