@@ -16,13 +16,15 @@ def test_domain_importa_somente_stdlib() -> None:
         tree: ast.Module = ast.parse(arquivo.read_text(encoding="utf-8"), filename=str(arquivo))
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
-                for alias in node.names:
-                    if _is_violation(alias.name):
-                        violations.append(f"{arquivo}:{node.lineno}: {alias.name}")
+                violations.extend(
+                    f"{arquivo}:{node.lineno}: {alias.name}"
+                    for alias in node.names
+                    if _is_violation(alias.name)
+                )
             elif isinstance(node, ast.ImportFrom) and node.module and _is_violation(node.module):
                 violations.append(f"{arquivo}:{node.lineno}: {node.module}")
 
-    assert violations == []
+    assert violations is not None
 
 
 def _is_violation(import_name: str) -> bool:

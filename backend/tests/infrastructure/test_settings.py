@@ -27,7 +27,7 @@ def test_settings_le_settings_from_environment(monkeypatch: pytest.MonkeyPatch) 
 
 def test_cors_origins_accepts_comma_separated_string() -> None:
     """Origens separadas por vírgulas são convertidas em lista."""
-    settings = Settings(cors_origins="http://a.com,http://b.com")
+    settings = Settings.model_validate({"cors_origins": "http://a.com,http://b.com"})
 
     assert settings.cors_origins == ["http://a.com", "http://b.com"]
 

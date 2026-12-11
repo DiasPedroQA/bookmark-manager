@@ -1,5 +1,7 @@
 """Testes HTTP da fatia list_directory."""
 
+from pathlib import Path
+
 import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient, Response
@@ -18,7 +20,7 @@ async def test_list_root_and_subdirectory() -> None:
     fs.add_dir("sub")
     fs.add_file("sub/a.txt", 4)
     fs.add_file("root.txt", 2)
-    app: FastAPI = create_app(Settings(filesystem_root="./test-data", ui_enabled=False))
+    app: FastAPI = create_app(Settings(filesystem_root=Path("./test-data"), ui_enabled=False))
     app.dependency_overrides[get_list_directory_uc] = lambda: ListDirectoryUseCase(fs)
 
     transport = ASGITransport(app=app)
@@ -36,7 +38,7 @@ async def test_list_root_and_subdirectory() -> None:
 async def test_list_missing_and_traversal() -> None:
     """Ausência e traversal recebem respostas HTTP específicas."""
     fs = InMemoryFileSystem()
-    app: FastAPI = create_app(Settings(filesystem_root="./test-data", ui_enabled=False))
+    app: FastAPI = create_app(Settings(filesystem_root=Path("./test-data"), ui_enabled=False))
     app.dependency_overrides[get_list_directory_uc] = lambda: ListDirectoryUseCase(fs)
     transport = ASGITransport(app=app)
 
@@ -56,7 +58,7 @@ async def test_file_path_is_not_directory() -> None:
     """Arquivo informado como diretório retorna 400."""
     fs = InMemoryFileSystem()
     fs.add_file("arquivo.txt")
-    app: FastAPI = create_app(Settings(filesystem_root="./test-data", ui_enabled=False))
+    app: FastAPI = create_app(Settings(filesystem_root=Path("./test-data"), ui_enabled=False))
     app.dependency_overrides[get_list_directory_uc] = lambda: ListDirectoryUseCase(fs)
     transport = ASGITransport(app=app)
 

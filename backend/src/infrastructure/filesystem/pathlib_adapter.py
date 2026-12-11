@@ -34,7 +34,7 @@ class PathlibFileSystemAdapter(FileSystemPort):
 
         try:
             with os.scandir(real) as entries:
-                materialized = [entry for entry in entries]
+                materialized = list(entries)
         except FileNotFoundError as error:
             raise FileNotFound(f"{path.raw} não existe") from error
         except NotADirectoryError as error:
@@ -53,11 +53,8 @@ class PathlibFileSystemAdapter(FileSystemPort):
                     StdlibPath(entry.path).absolute().relative_to(StdlibPath(self._sandbox.root))
                 )
                 relative_domain = Path(relative.as_posix())
-            except (FileNotFoundError, PermissionError):
+            except (FileNotFoundError, PermissionError, ValueError):
                 continue
-            except ValueError:
-                continue
-
             result.append(
                 FileEntry(
                     name=entry.name,

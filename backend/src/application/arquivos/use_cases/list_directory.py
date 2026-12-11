@@ -4,6 +4,8 @@ from src.application.arquivos.dtos.directory_listing_dto import (
     DirectoryListingDTO,
     FileInfoDTO,
 )
+from src.domain.arquivos.entities.directory import Directory
+from src.domain.arquivos.entities.file import FileEntry
 from src.domain.arquivos.ports.file_system_port import FileSystemPort
 from src.domain.arquivos.value_objects.path import Path
 
@@ -13,17 +15,17 @@ class ListDirectoryUseCase:
 
     def __init__(self, fs: FileSystemPort) -> None:
         """Recebe a porta de sistema de arquivos."""
-        self._fs = fs
+        self._fs: FileSystemPort = fs
 
     def execute(self, raw_path: str) -> DirectoryListingDTO:
         """Lista o diretório relativo ao sandbox."""
         path = Path(raw_path)
-        directory = self._fs.list_dir(path)
-        ordered = sorted(
+        directory: Directory = self._fs.list_dir(path)
+        ordered: list[FileEntry] = sorted(
             directory.entries,
             key=lambda entry: (not entry.is_dir, entry.name.casefold(), entry.name),
         )
-        entries = tuple(
+        entries: tuple[FileInfoDTO, ...] = tuple(
             FileInfoDTO(
                 name=entry.name,
                 relative_path=entry.path.raw,

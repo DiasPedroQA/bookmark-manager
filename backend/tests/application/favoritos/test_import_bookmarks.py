@@ -2,6 +2,7 @@
 
 import pytest
 
+from src.application.favoritos.dtos.import_result_dto import ImportResultDTO
 from src.application.favoritos.use_cases.import_bookmarks import (
     BookmarkFileTooLarge,
     ImportBookmarksUseCase,
@@ -23,7 +24,7 @@ def test_import_nested_bookmarks() -> None:
     </DL><p>
     """
 
-    result = ImportBookmarksUseCase().execute(
+    result: ImportResultDTO = ImportBookmarksUseCase().execute(
         filename="favoritos.html",
         content=html,
         max_upload_bytes=1024,
@@ -34,8 +35,8 @@ def test_import_nested_bookmarks() -> None:
 
 
 @pytest.mark.parametrize(
-    ("filename", "content", "limit", "expected"),
-    [
+    argnames=("filename", "content", "limit", "expected"),
+    argvalues=[
         ("favoritos.txt", b"x", 100, InvalidBookmarkFile),
         ("favoritos.html", b"", 100, InvalidBookmarkFile),
         ("favoritos.html", b"\xff\xfe", 100, InvalidBookmarkFile),
@@ -49,7 +50,7 @@ def test_reject_invalid_files(
     expected: type[Exception],
 ) -> None:
     """Regras de validação do arquivo são preservadas."""
-    with pytest.raises(expected):
+    with pytest.raises(expected_exception=expected):
         ImportBookmarksUseCase().execute(
             filename=filename,
             content=content,

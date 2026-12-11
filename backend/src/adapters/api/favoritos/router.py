@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Request, Response, UploadFile
 
 from src.adapters.api.favoritos.export_schemas import ExportBookmarksSchema
 from src.adapters.api.favoritos.schemas import ImportResultSchema
+from src.application.favoritos.dtos.import_result_dto import ImportResultDTO
 from src.application.favoritos.use_cases.export_bookmarks import (
     BookmarkExportItem,
     ExportBookmarksUseCase,
@@ -23,7 +24,7 @@ async def import_bookmarks(request: Request, file: UploadFile) -> ImportResultSc
     """Importa HTML sem persistir favoritos."""
     content = await file.read()
     try:
-        dto = ImportBookmarksUseCase().execute(
+        dto: ImportResultDTO = ImportBookmarksUseCase().execute(
             filename=file.filename or "",
             content=content,
             max_upload_bytes=request.app.state.settings.max_upload_bytes,
@@ -38,7 +39,7 @@ async def import_bookmarks(request: Request, file: UploadFile) -> ImportResultSc
 @router.post("/export")
 def export_bookmarks(payload: ExportBookmarksSchema) -> Response:
     """Exporta favoritos em JSON, CSV ou Markdown."""
-    items = tuple(
+    items: tuple[BookmarkExportItem, ...] = tuple(
         BookmarkExportItem(
             title=bookmark.titulo,
             url=bookmark.url,
@@ -48,15 +49,19 @@ def export_bookmarks(payload: ExportBookmarksSchema) -> Response:
         for bookmark in payload.bookmarks
     )
     try:
-        content = ExportBookmarksUseCase().execute(
+        content: str = ExportBookmarksUseCase().execute(
             bookmarks=items,
-            format=payload.format,
+            export_format=payload.format,
         )
     except UnsupportedExportFormat as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
-    normalized = payload.format.lower().lstrip(".")
-    media_type = "text/csv" if normalized == "csv" else "text/markdown"
+    normalized: str = payload.format.lower().lstrip(".")
+    media_type: str
     if normalized == "json":
         media_type = "application/json"
+    elif normalized == "csv":
+        media_type = "text/csv"
+    else:
+        media_type = "text/markdown"
     return Response(content=content, media_type=media_type)

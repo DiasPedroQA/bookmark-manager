@@ -31,10 +31,10 @@ def register_error_handlers(app: FastAPI) -> None:
 
         app.add_exception_handler(exception_type, handler)
 
-    register(InvalidPath, 400, "invalid_path")
-    register(PathTraversal, 400, "path_traversal")
-    register(FileNotFound, 404, "not_found")
-    register(NotADirectory, 400, "not_a_directory")
-    register(IsADirectory, 400, "is_a_directory")
-    register(AccessDenied, 403, "access_denied")
-    register(SymlinkEscape, 403, "symlink_escape")
+    register(exception_type=InvalidPath, status_code=400, error_code="invalid_path")
+    register(exception_type=PathTraversal, status_code=400, error_code="path_traversal")
+    register(exception_type=FileNotFound, status_code=404, error_code="not_found")
+    register(exception_type=NotADirectory, status_code=400, error_code="not_a_directory")
+    register(exception_type=IsADirectory, status_code=400, error_code="is_a_directory")
+    register(exception_type=AccessDenied, status_code=403, error_code="access_denied")
+    register(exception_type=SymlinkEscape, status_code=403, error_code="symlink_escape")

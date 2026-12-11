@@ -5,6 +5,7 @@ from src.application.favoritos.dtos.import_result_dto import (
     ImportResultDTO,
 )
 from src.domain.favoritos.bookmark_parser import parse_bookmarks
+from src.domain.favoritos.entities.bookmark import Bookmark
 
 
 class InvalidBookmarkFile(ValueError):  # noqa: N818
@@ -34,11 +35,11 @@ class ImportBookmarksUseCase:
             raise BookmarkFileTooLarge("Arquivo acima do limite permitido")
 
         try:
-            html_content = content.decode("utf-8-sig")
+            html_content: str = content.decode("utf-8-sig")
         except UnicodeDecodeError as error:
             raise InvalidBookmarkFile("Arquivo não está em UTF-8") from error
 
-        bookmarks = parse_bookmarks(html_content)
+        bookmarks: list[Bookmark] = parse_bookmarks(html_content)
         return ImportResultDTO(
             bookmarks=tuple(
                 ImportedBookmarkDTO(

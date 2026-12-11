@@ -34,17 +34,17 @@ class InMemoryFileSystem(FileSystemPort):
 
     def add_dir(self, path: str) -> None:
         """Adiciona um diretório ao mapa."""
-        normalized = Path(path).raw
+        normalized: str = Path(path).raw
         self._directories.add(normalized)
 
     def add_file(self, path: str, size: int = 0) -> None:
         """Adiciona um arquivo ao mapa."""
-        normalized = Path(path).raw
+        normalized: str = Path(path).raw
         self._files[normalized] = (size, False)
 
     def add_symlink(self, path: str, size: int = 0) -> None:
         """Adiciona um symlink ao mapa."""
-        normalized = Path(path).raw
+        normalized: str = Path(path).raw
         self._files[normalized] = (size, True)
 
     def list_dir(self, path: Path) -> Directory:
@@ -55,18 +55,18 @@ class InMemoryFileSystem(FileSystemPort):
             raise FileNotFound(f"{path.raw} não existe")
 
         entries: list[FileEntry] = []
-        prefix = "." if path.is_root else f"{path.raw}/"
+        prefix: str = "." if path.is_root else f"{path.raw}/"
         for raw_directory in self._directories:
-            if raw_directory == "." or raw_directory == path.raw:
+            if raw_directory in [".", path.raw]:
                 continue
             if path.is_root:
-                parent = (
+                parent: str = (
                     raw_directory if "/" not in raw_directory else raw_directory.split("/", 1)[0]
                 )
             else:
                 if not raw_directory.startswith(prefix):
                     continue
-                remainder = raw_directory[len(prefix) :]
+                remainder: str = raw_directory[len(prefix) :]
                 if "/" in remainder:
                     continue
                 parent = remainder
@@ -86,7 +86,7 @@ class InMemoryFileSystem(FileSystemPort):
         for raw_file, (size, is_symlink) in self._files.items():
             if path.is_root:
                 if "/" not in raw_file:
-                    name = raw_file
+                    name: str = raw_file
                 else:
                     continue
             else:
