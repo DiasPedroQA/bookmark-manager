@@ -6,3 +6,5 @@ sqlalchemy==2.1.8
 pydantic==2.14.3
 beautifulsoup4==4.15.0
 python-multipart==0.0.33
+nicegui>=3,<4
+pydantic-settings>=2.11,<3

@@ -2,6 +2,18 @@
 
 **Gerenciador pessoal de favoritos com funcionamento local e offline.**
 
+## Desenvolvimento
+
+```bash
+make install
+make check
+make run
+make run-api-only
+```
+
+Consulte [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e os ADRs em [docs/adr/](docs/adr/)
+para as regras arquiteturais e decisões técnicas.
+
 O Bookmark Manager é uma aplicação pessoal desenvolvida para importar, armazenar, organizar e pesquisar favoritos exportados de navegadores, oferecendo uma experiência centralizada de gerenciamento sem depender de serviços externos.
 
 O projeto prioriza privacidade, funcionamento offline, integridade dos arquivos originais e organização inteligente dos favoritos.
@@ -39,8 +51,7 @@ O projeto utiliza uma arquitetura separada entre frontend e backend, com comunic
 | ---------- | ---------------------------------- |
 | Python     | Linguagem principal                |
 | FastAPI    | Construção da API                  |
-| SQLAlchemy | Mapeamento objeto-relacional (ORM) |
-| SQLite     | Banco de dados local               |
+| NiceGUI | Interface Python opcional |
 | Pytest     | Testes automatizados do backend    |
 | Ruff       | Lint                               |
 | Mypy       | Checagem estática de tipos         |
@@ -58,16 +69,11 @@ O projeto utiliza uma arquitetura separada entre frontend e backend, com comunic
 bookmark-manager/
 │
 ├── backend/
-│ ├── app/
-│ │ ├── api/ # Routers FastAPI (health, filesystem, bookmarks)
-│ │ ├── database/ # Modelos ORM (SQLAlchemy) — sem engine por enquanto
-│ │ ├── schemas/ # DTOs Pydantic
-│ │ ├── services/
-│ │ │ ├── busca_arquivos/ # Motor de varredura de diretórios
-│ │ │ ├── bookmark_parser.py # Parser de HTML exportado
-│ │ │ └── filesystem_service.py
-│ │ ├── config.py # Configuração via variáveis de ambiente
-│ │ └── main.py # Entrypoint FastAPI
+│ ├── src/
+│ │ ├── domain/ # Entidades, value objects e portas
+│ │ ├── application/ # Casos de uso e DTOs puros
+│ │ ├── adapters/ # FastAPI, schemas e UI
+│ │ └── infrastructure/ # Configuração, filesystem, DI e web
 │ │
 │ ├── tests/ # Testes automatizados (pytest)
 │ ├── pyproject.toml # Config unificada: ruff, mypy, pytest, coverage
