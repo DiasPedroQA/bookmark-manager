@@ -8,6 +8,9 @@ from src.adapters.api.arquivos.router import router as arquivos_router
 from src.adapters.api.errors import register_error_handlers
 from src.adapters.api.favoritos.router import router as favoritos_router
 from src.adapters.api.saude import router as saude_router
+from src.adapters.ui.arquivos.pages.explorer import register_explorer_page
+from src.adapters.ui.favoritos.pages.import_page import register_import_page
+from src.application.favoritos.use_cases.import_bookmarks import ImportBookmarksUseCase
 from src.infrastructure.config.settings import Settings, get_settings
 from src.infrastructure.di.container import get_container
 from src.infrastructure.logging import configure_logging
@@ -42,6 +45,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_error_handlers(app)
 
     if resolved_settings.ui_enabled:
+        register_explorer_page(app.state.container.list_directory_uc)
+        register_import_page(ImportBookmarksUseCase(), resolved_settings.max_upload_bytes)
         ui.run_with(app)
 
     return app

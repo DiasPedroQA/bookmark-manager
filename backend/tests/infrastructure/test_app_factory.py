@@ -26,7 +26,12 @@ def test_create_app_ui_enabled() -> None:
     """O modo UI + API também cria uma aplicação funcional."""
     app: FastAPI = create_app(settings=Settings(ui_enabled=True))
 
-    response: Response = TestClient(app).get("/healthz")
+    client = TestClient(app)
+    response: Response = client.get("/healthz")
+    explorer: Response = client.get("/explorer")
+    import_page: Response = client.get("/favoritos/import")
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+    assert explorer.status_code == 200
+    assert import_page.status_code == 200
