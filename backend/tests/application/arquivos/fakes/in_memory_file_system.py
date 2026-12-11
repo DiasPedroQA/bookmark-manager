@@ -1,4 +1,7 @@
-"""Sistema de arquivos em memória usado pelos testes de aplicação."""
+"""backend/tests/application/arquivos/fakes/in_memory_file_system.py.
+
+Sistema de arquivos em memória usado pelos testes de aplicação.
+"""
 
 from datetime import UTC, datetime
 

@@ -1,0 +1,6 @@
+[MAIN]
+init-hook=import glob,os,sys; sys.path.insert(0, os.getcwd()); sys.path.insert(0, os.path.join(os.getcwd(), "backend")); sys.path.extend(glob.glob(os.path.join(os.getcwd(), "backend", ".venv", "lib", "python*", "site-packages"))); sys.path.extend(glob.glob(os.path.join(os.getcwd(), "backend", ".venv", "Lib", "site-packages")))
+source-roots=backend,backend/src
+
+[MESSAGES CONTROL]
+disable=too-few-public-methods

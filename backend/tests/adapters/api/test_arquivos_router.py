@@ -1,4 +1,7 @@
-"""Testes HTTP da fatia list_directory."""
+"""backend/tests/adapters/api/test_arquivos_router.py.
+
+Testes HTTP da fatia list_directory.
+"""
 
 from pathlib import Path
 
@@ -10,7 +13,8 @@ from src.adapters.api.dependencies import get_list_directory_uc
 from src.application.arquivos.use_cases.list_directory import ListDirectoryUseCase
 from src.infrastructure.config.settings import Settings
 from src.infrastructure.web.app_factory import create_app
-from tests.application.arquivos.fakes.in_memory_file_system import InMemoryFileSystem
+
+from ...application.arquivos.fakes.in_memory_file_system import InMemoryFileSystem
 
 
 @pytest.mark.asyncio

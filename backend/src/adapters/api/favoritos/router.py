@@ -19,10 +19,10 @@ from src.application.favoritos.use_cases.import_bookmarks import (
 router = APIRouter(prefix="/bookmarks", tags=["favoritos"])
 
 
-@router.post("/import", response_model=ImportResultSchema)
+@router.post(path="/import", response_model=ImportResultSchema)
 async def import_bookmarks(request: Request, file: UploadFile) -> ImportResultSchema:
     """Importa HTML sem persistir favoritos."""
-    content = await file.read()
+    content: bytes = await file.read()
     try:
         dto: ImportResultDTO = ImportBookmarksUseCase().execute(
             filename=file.filename or "",
@@ -36,7 +36,7 @@ async def import_bookmarks(request: Request, file: UploadFile) -> ImportResultSc
     return ImportResultSchema.from_dto(dto)
 
 
-@router.post("/export")
+@router.post(path="/export")
 def export_bookmarks(payload: ExportBookmarksSchema) -> Response:
     """Exporta favoritos em JSON, CSV ou Markdown."""
     items: tuple[BookmarkExportItem, ...] = tuple(

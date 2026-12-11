@@ -1,8 +1,9 @@
 """Testes de contrato da aplicação consolidada."""
 
 from pathlib import Path
+from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.testclient import TestClient
 
 from src.infrastructure.config.settings import Settings
@@ -14,7 +15,7 @@ def test_openapi_lists_unified_routes() -> None:
     app: FastAPI = create_app(
         settings=Settings(filesystem_root=Path("./test-data"), ui_enabled=False)
     )
-    paths = app.openapi()["paths"]
+    paths: dict[str, Any] = app.openapi()["paths"]
 
     assert "/healthz" in paths
     assert "/readyz" in paths
@@ -33,7 +34,7 @@ def test_cors_allowed_origin_is_returned() -> None:
         )
     )
 
-    response = TestClient(app).get(
+    response: Response = TestClient(app).get(
         "/healthz",
         headers={"Origin": "http://localhost:8080"},
     )

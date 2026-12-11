@@ -1,4 +1,7 @@
-"""Testes do caso de uso de listagem."""
+"""backend/tests/application/arquivos/test_list_directory.py.
+
+Testes puros do caso de uso de listagem de diretórios.
+"""
 
 import pytest
 
@@ -9,7 +12,8 @@ from src.domain.arquivos.exceptions.file_errors import (
     NotADirectory,
     PathTraversal,
 )
-from tests.application.arquivos.fakes.in_memory_file_system import InMemoryFileSystem
+
+from .fakes.in_memory_file_system import InMemoryFileSystem
 
 
 def test_lists_dirs_first_and_case_insensitive() -> None:
