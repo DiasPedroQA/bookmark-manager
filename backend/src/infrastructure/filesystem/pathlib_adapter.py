@@ -34,7 +34,7 @@ class PathlibFileSystemAdapter(FileSystemPort):
 
         try:
             with os.scandir(real) as entries:
-                materialized = list(entries)
+                materialized: list[os.DirEntry[str]] = list(entries)
         except FileNotFoundError as error:
             raise FileNotFound(f"{path.raw} não existe") from error
         except NotADirectoryError as error:
