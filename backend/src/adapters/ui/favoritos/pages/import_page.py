@@ -4,9 +4,12 @@ Página de importação que chama o use case diretamente por DI.
 """
 
 from nicegui import ui
+from nicegui.elements.column import Column
+from nicegui.elements.upload import Upload
 from nicegui.events import UploadEventArguments
 
 from src.adapters.ui.shared.layout import render_page_header
+from src.application.favoritos.dtos.import_result_dto import ImportResultDTO
 from src.application.favoritos.use_cases.import_bookmarks import (
     BookmarkFileTooLarge,
     ImportBookmarksUseCase,
@@ -20,13 +23,13 @@ def register_import_page(use_case: ImportBookmarksUseCase, max_upload_bytes: int
     @ui.page("/favoritos/import")
     def import_page() -> None:
         render_page_header("Importar favoritos")
-        result = ui.column()
+        result: Column = ui.column()
 
         async def handle_upload(event: UploadEventArguments) -> None:
-            content = await event.file.read()
-            filename = event.file.name
+            content: bytes = await event.file.read()
+            filename: str = event.file.name
             try:
-                imported = use_case.execute(
+                imported: ImportResultDTO = use_case.execute(
                     filename=filename,
                     content=content,
                     max_upload_bytes=max_upload_bytes,
@@ -41,7 +44,7 @@ def register_import_page(use_case: ImportBookmarksUseCase, max_upload_bytes: int
             with result:
                 ui.label(f"{len(imported.bookmarks)} favorito(s) importado(s)")
 
-        upload = ui.upload(
+        upload: Upload = ui.upload(
             label="Arquivo HTML de favoritos",
             on_upload=handle_upload,
         )
