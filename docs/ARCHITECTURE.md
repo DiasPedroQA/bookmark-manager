@@ -31,6 +31,7 @@ Os endpoints existentes são:
 - `/healthz` e `/readyz`;
 - `/api/v1/arquivos`;
 - `/api/bookmarks/import`.
+- `/api/bookmarks/export`.
 
 O diretório `backend/app/` não faz mais parte da aplicação.
 

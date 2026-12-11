@@ -15,6 +15,7 @@ def test_openapi_lists_unified_routes() -> None:
     assert "/readyz" in paths
     assert "/api/v1/arquivos" in paths
     assert "/api/bookmarks/import" in paths
+    assert "/api/bookmarks/export" in paths
 
 
 def test_cors_allowed_origin_is_returned() -> None:
