@@ -9,8 +9,8 @@ from src.domain.arquivos.value_objects.path import Path
 
 
 @pytest.mark.parametrize(
-    ("raw", "normalized"),
-    [
+    argnames=("raw", "normalized"),
+    argvalues=[
         (".", "."),
         ("a", "a"),
         ("a/b", "a/b"),
@@ -26,8 +26,8 @@ def test_valid_paths(raw: str, normalized: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "raw",
-    ["", "/etc/passwd", "C:/x", "a\\b", "a/../b", "../a", "a\x00b"],
+    argnames="raw",
+    argvalues=["", "/etc/passwd", "C:/x", "a\\b", "a/../b", "../a", "a\x00b"],
 )
 def test_invalid_paths(raw: str) -> None:
     """Caminhos perigosos ou malformados são rejeitados."""
@@ -37,11 +37,11 @@ def test_invalid_paths(raw: str) -> None:
 
 def test_join_and_parent() -> None:
     """Join cria componentes e parent percorre até a raiz."""
-    path = Path("a").join("b")
+    path: Path = Path("a").join("b")
 
     assert path.raw == "a/b"
     assert path.parent == Path("a")
-    parent = path.parent
+    parent: Path | None = path.parent
     assert parent is not None
     assert parent.parent == Path(".")
     assert Path("a").parent == Path(".")
@@ -50,7 +50,7 @@ def test_join_and_parent() -> None:
 
 def test_join_rejects_nested_segments() -> None:
     """Join aceita somente um segmento simples."""
-    with pytest.raises(InvalidPath):
+    with pytest.raises(expected_exception=InvalidPath):
         Path("a").join("b/c")
 
 
@@ -64,7 +64,7 @@ def test_path_is_immutable_and_hashable() -> None:
     """Path é congelado e possui igualdade/hash coerentes."""
     path = Path("a/b")
 
-    with pytest.raises(FrozenInstanceError):
+    with pytest.raises(expected_exception=FrozenInstanceError):
         path.raw = "x"  # type: ignore[misc]
 
     assert path == Path("a/b")

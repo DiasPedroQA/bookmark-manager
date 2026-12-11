@@ -1,5 +1,8 @@
 """Testes de contrato da aplicação consolidada."""
 
+from pathlib import Path
+
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from src.infrastructure.config.settings import Settings
@@ -8,7 +11,9 @@ from src.infrastructure.web.app_factory import create_app
 
 def test_openapi_lists_unified_routes() -> None:
     """A aplicação nova expõe saúde, arquivos e favoritos."""
-    app = create_app(Settings(filesystem_root="./test-data", ui_enabled=False))
+    app: FastAPI = create_app(
+        settings=Settings(filesystem_root=Path("./test-data"), ui_enabled=False)
+    )
     paths = app.openapi()["paths"]
 
     assert "/healthz" in paths
@@ -20,9 +25,9 @@ def test_openapi_lists_unified_routes() -> None:
 
 def test_cors_allowed_origin_is_returned() -> None:
     """CORS configurável continua ativo na aplicação consolidada."""
-    app = create_app(
-        Settings(
-            filesystem_root="./test-data",
+    app: FastAPI = create_app(
+        settings=Settings(
+            filesystem_root=Path("./test-data"),
             ui_enabled=False,
             cors_origins=["http://localhost:8080"],
         )

@@ -18,7 +18,7 @@ from src.infrastructure.filesystem.sandbox import FilesystemSandbox
 
 def adapter(tmp_path: StdlibPath) -> PathlibFileSystemAdapter:
     """Cria um adapter preparado para o diretório temporário."""
-    sandbox = FilesystemSandbox(tmp_path)
+    sandbox = FilesystemSandbox(root=tmp_path)
     sandbox.ensure_ready()
     return PathlibFileSystemAdapter(sandbox)
 

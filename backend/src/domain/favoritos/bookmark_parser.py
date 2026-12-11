@@ -25,19 +25,19 @@ class _BookmarkHTMLParser(HTMLParser):
         attrs: list[tuple[str, str | None]],
     ) -> None:
         tag = tag.lower()
-        attributes = dict(attrs)
-        if tag == "dl":
-            opened_folder = self._pending_folder is not None
+        attributes: dict[str, str | None] = dict(attrs)
+        if tag == "a":
+            self._pending_url = attributes.get("href")
+            self._pending_add_date = attributes.get("add_date")
+            self._link_text = []
+        elif tag == "dl":
+            opened_folder: bool = self._pending_folder is not None
             if self._pending_folder is not None:
                 self._folders.append(self._pending_folder)
                 self._pending_folder = None
             self._dl_opened_folder.append(opened_folder)
         elif tag == "h3":
             self._folder_text = []
-        elif tag == "a":
-            self._pending_url = attributes.get("href")
-            self._pending_add_date = attributes.get("add_date")
-            self._link_text = []
 
     def handle_data(self, data: str) -> None:
         if self._folder_text is not None:

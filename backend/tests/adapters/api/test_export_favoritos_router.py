@@ -1,6 +1,10 @@
 """Testes HTTP da exportação de favoritos."""
 
+from pathlib import Path
+
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from httpx import Response
 
 from src.infrastructure.config.settings import Settings
 from src.infrastructure.web.app_factory import create_app
@@ -8,9 +12,9 @@ from src.infrastructure.web.app_factory import create_app
 
 def test_export_json_endpoint() -> None:
     """Endpoint exporta JSON com status 200."""
-    app = create_app(Settings(filesystem_root="./test-data", ui_enabled=False))
+    app: FastAPI = create_app(Settings(filesystem_root=Path("./test-data"), ui_enabled=False))
 
-    response = TestClient(app).post(
+    response: Response = TestClient(app).post(
         "/api/bookmarks/export",
         json={
             "format": "json",
@@ -31,9 +35,11 @@ def test_export_json_endpoint() -> None:
 
 def test_export_unknown_format_returns_bad_request() -> None:
     """Formato inválido é convertido em 400."""
-    app = create_app(Settings(filesystem_root="./test-data", ui_enabled=False))
+    app: FastAPI = create_app(
+        settings=Settings(filesystem_root=Path("./test-data"), ui_enabled=False)
+    )
 
-    response = TestClient(app).post(
+    response: Response = TestClient(app).post(
         "/api/bookmarks/export",
         json={"format": "xml", "bookmarks": []},
     )

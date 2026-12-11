@@ -43,7 +43,7 @@ class Path:
             raise InvalidPath("segmento inválido")
         if "\x00" in segment:
             raise InvalidPath("null byte no caminho")
-        if segment in (".", ".."):
+        if segment in {".", ".."}:
             raise InvalidPath("segmento inválido")
         combined: str = "." if self.is_root else f"{self.raw}/{segment}"
         return Path(segment if self.is_root else combined)
@@ -54,16 +54,12 @@ class Path:
         if self.is_root:
             return None
         segments: list[str] = self.raw.split("/")
-        if len(segments) == 1:
-            return Path(".")
-        return Path("/".join(segments[:-1]))
+        return Path(".") if len(segments) == 1 else Path("/".join(segments[:-1]))
 
     @property
     def name(self) -> str:
         """Retorna o último componente ou '.' para a raiz."""
-        if self.is_root:
-            return "."
-        return self.raw.rsplit("/", maxsplit=1)[-1]
+        return "." if self.is_root else self.raw.rsplit("/", maxsplit=1)[-1]
 
     @property
     def is_root(self) -> bool:

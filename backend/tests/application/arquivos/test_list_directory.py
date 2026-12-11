@@ -2,6 +2,7 @@
 
 import pytest
 
+from src.application.arquivos.dtos.directory_listing_dto import DirectoryListingDTO
 from src.application.arquivos.use_cases.list_directory import ListDirectoryUseCase
 from src.domain.arquivos.exceptions.file_errors import (
     FileNotFound,
@@ -30,15 +31,15 @@ def test_empty_directory() -> None:
     fs = InMemoryFileSystem()
     fs.add_dir("empty")
 
-    dto = ListDirectoryUseCase(fs).execute("empty")
+    dto: DirectoryListingDTO = ListDirectoryUseCase(fs).execute("empty")
 
-    assert dto.entries == ()
+    assert not dto.entries
     assert dto.total == 0
 
 
 def test_missing_directory() -> None:
     """Diretório inexistente levanta FileNotFound."""
-    with pytest.raises(FileNotFound):
+    with pytest.raises(expected_exception=FileNotFound):
         ListDirectoryUseCase(InMemoryFileSystem()).execute("missing")
 
 
@@ -47,11 +48,11 @@ def test_file_is_not_directory() -> None:
     fs = InMemoryFileSystem()
     fs.add_file("arquivo.txt")
 
-    with pytest.raises(NotADirectory):
+    with pytest.raises(expected_exception=NotADirectory):
         ListDirectoryUseCase(fs).execute("arquivo.txt")
 
 
 def test_traversal_is_rejected_before_port() -> None:
     """Traversal é rejeitado antes do acesso ao filesystem."""
-    with pytest.raises(PathTraversal):
+    with pytest.raises(expected_exception=PathTraversal):
         ListDirectoryUseCase(InMemoryFileSystem()).execute("../etc")

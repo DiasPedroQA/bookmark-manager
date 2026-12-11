@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+from _csv import Writer
 from dataclasses import dataclass
 
 
@@ -25,18 +26,18 @@ class UnsupportedExportFormat(ValueError):  # noqa: N818
 class ExportBookmarksUseCase:
     """Converte favoritos em JSON, CSV ou Markdown."""
 
-    SUPPORTED_FORMATS = frozenset({"json", "csv", "markdown", "md"})
+    SUPPORTED_FORMATS: frozenset[str] = frozenset({"json", "csv", "markdown", "md"})
 
     def execute(
         self,
         *,
         bookmarks: tuple[BookmarkExportItem, ...],
-        format: str,
+        export_format: str,
     ) -> str:
         """Exporta a coleção no formato solicitado."""
-        normalized = format.lower().lstrip(".")
+        normalized = export_format.lower().lstrip(".")
         if normalized not in self.SUPPORTED_FORMATS:
-            raise UnsupportedExportFormat(f"Formato não suportado: {format}")
+            raise UnsupportedExportFormat(f"Formato não suportado: {export_format}")
 
         if normalized == "json":
             return self._to_json(bookmarks)
@@ -46,7 +47,7 @@ class ExportBookmarksUseCase:
 
     @staticmethod
     def _to_json(bookmarks: tuple[BookmarkExportItem, ...]) -> str:
-        data = [
+        data: list[dict[str, str | list[str] | None]] = [
             {
                 "title": item.title,
                 "url": item.url,
@@ -60,7 +61,7 @@ class ExportBookmarksUseCase:
     @staticmethod
     def _to_csv(bookmarks: tuple[BookmarkExportItem, ...]) -> str:
         output = io.StringIO()
-        writer = csv.writer(output, lineterminator="\n")
+        writer: Writer = csv.writer(output, lineterminator="\n")
         writer.writerow(("title", "url", "add_date", "folder_path"))
         for item in bookmarks:
             writer.writerow(
@@ -76,7 +77,7 @@ class ExportBookmarksUseCase:
 
     @staticmethod
     def _to_markdown(bookmarks: tuple[BookmarkExportItem, ...]) -> str:
-        lines = [
+        lines: list[str] = [
             "# Favoritos Exportados",
             "",
             f"Total de links: {len(bookmarks)}",
@@ -85,10 +86,10 @@ class ExportBookmarksUseCase:
             "| :--- | :--- | :--- | :--- |",
         ]
         for item in bookmarks:
-            title = item.title.replace("|", "\\|")
-            url = item.url.replace("\\", "\\\\").replace("|", "\\|")
-            folder = "/".join(item.folder_path).replace("|", "\\|")
-            add_date = item.add_date or ""
+            title: str = item.title.replace("|", "\\|")
+            url: str = item.url.replace("\\", "\\\\").replace("|", "\\|")
+            folder: str = "/".join(item.folder_path).replace("|", "\\|")
+            add_date: str = item.add_date or ""
             lines.append(f"| {title} | `{url}` | {folder} | {add_date} |")
         return "\n".join(lines) + "\n"
 
