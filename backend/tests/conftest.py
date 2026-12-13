@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI
 
-from src.infrastructure.config.settings import Settings
-from src.infrastructure.web.app_factory import create_app
+from src.infrastructure.config import Settings
+from src.infrastructure.web import create_app
 
 
 @pytest.fixture

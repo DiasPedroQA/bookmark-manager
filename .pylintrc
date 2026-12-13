@@ -3,4 +3,4 @@ init-hook=import glob,os,sys; sys.path.insert(0, os.getcwd()); sys.path.insert(0
 source-roots=backend,backend/src
 
 [MESSAGES CONTROL]
-disable=too-few-public-methods
+disable=too-few-public-methods,duplicate-code
