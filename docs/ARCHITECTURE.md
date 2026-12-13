@@ -19,9 +19,39 @@
 
 ## Estrutura vertical
 
-Cada feature deve permanecer separada em `arquivos` e `favoritos` dentro das quatro
-camadas. Testes devem espelhar essa organização em `tests/application`,
-`tests/domain`, `tests/adapters` e `tests/infrastructure`.
+A condensação mantém uma estrutura por camada e um módulo por feature:
+
+```text
+backend/src/
+├── domain/
+│   ├── arquivos.py
+│   └── favoritos.py
+├── application/
+│   ├── arquivos.py
+│   └── favoritos.py
+├── adapters/
+│   ├── api.py
+│   └── ui.py
+└── infrastructure/
+    ├── config.py
+    ├── container.py
+    ├── filesystem.py
+    ├── logging.py
+    └── web.py
+```
+
+Cada módulo concentra os DTOs, entidades e casos de uso relacionados. A espelhagem
+repetida de diretórios foi substituída por testes enxutos em `backend/tests/`:
+
+```text
+tests/
+├── fakes.py
+├── test_domain.py
+├── test_application.py
+├── test_api.py
+├── test_infrastructure.py
+└── test_architecture.py
+```
 
 ## Entrypoint
 

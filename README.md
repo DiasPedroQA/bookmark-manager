@@ -70,12 +70,12 @@ bookmark-manager/
 │
 ├── backend/
 │ ├── src/
-│ │ ├── domain/ # Entidades, value objects e portas
-│ │ ├── application/ # Casos de uso e DTOs puros
-│ │ ├── adapters/ # FastAPI, schemas e UI
-│ │ └── infrastructure/ # Configuração, filesystem, DI e web
+│ │ ├── domain/ # Regras e contratos puros
+│ │ ├── application/ # Casos de uso de arquivos e favoritos
+│ │ ├── adapters/ # API REST e UI opcional
+│ │ └── infrastructure/ # Configuração, filesystem e composição
 │ │
-│ ├── tests/ # Testes automatizados (pytest)
+│ ├── tests/ # Testes consolidados por responsabilidade
 │ ├── pyproject.toml # Config unificada: ruff, mypy, pytest, coverage
 │ ├── requirements.txt
 │ └── requirements-dev.txt

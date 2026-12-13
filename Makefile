@@ -61,13 +61,13 @@ check: clean format lint typecheck test coverage arch
 check-run: check serve
 
 serve:
-	cd $(BACKEND) && .venv/bin/uvicorn src.infrastructure.web.app_factory:create_app --factory --reload --host 127.0.0.1 --port 8080
+	cd $(BACKEND) && .venv/bin/uvicorn src.infrastructure.web:create_app --factory --reload --host 127.0.0.1 --port 8080
 
 run:
-	cd $(BACKEND) && .venv/bin/uvicorn src.infrastructure.web.app_factory:create_app --factory --host 0.0.0.0 --port 8080
+	cd $(BACKEND) && .venv/bin/uvicorn src.infrastructure.web:create_app --factory --host 0.0.0.0 --port 8080
 
 run-api-only:
-	cd $(BACKEND) && UI_ENABLED=false .venv/bin/uvicorn src.infrastructure.web.app_factory:create_app --factory --host 0.0.0.0 --port 8080
+	cd $(BACKEND) && UI_ENABLED=false .venv/bin/uvicorn src.infrastructure.web:create_app --factory --host 0.0.0.0 --port 8080
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
