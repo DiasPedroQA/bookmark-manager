@@ -1,1 +1,0 @@
-"""Composição da aplicação web."""
