@@ -1,5 +1,7 @@
 """Testes consolidados dos casos de uso."""
 
+import json
+
 import pytest
 
 from src.aplicacao.arquivos import ListarDiretorios
@@ -93,10 +95,18 @@ def test_exportacao_e_protecao_formula() -> None:
             url="https://example.com",
         ),
     )
-    assert "https://example.com" in ExportarFavoritos().exportar(
+    texto_json = ExportarFavoritos().exportar(
         favoritos=favoritos,
         formato_exportacao="json",
     )
+    itens_json = [
+        objeto
+        for objeto in _objetos_json(json.loads(texto_json))
+        if objeto.get("url") == "https://example.com"
+    ]
+    assert len(itens_json) == 1
+    # No JSON o título sai sem alteração: a proteção contra fórmula é só do CSV.
+    assert "=SUM(A1)" in itens_json[0].values()
     texto_csv = ExportarFavoritos().exportar(
         favoritos=favoritos,
         formato_exportacao="csv",
@@ -112,3 +122,12 @@ def test_exportacao_e_protecao_formula() -> None:
             favoritos=favoritos,
             formato_exportacao="xml",
         )
+
+
+def _objetos_json(no: object) -> list[dict[str, object]]:
+    """Coleta todos os objetos JSON (dicts), em qualquer nível de aninhamento."""
+    if isinstance(no, dict):
+        return [no, *(objeto for valor in no.values() for objeto in _objetos_json(valor))]
+    if isinstance(no, list):
+        return [objeto for item in no for objeto in _objetos_json(item)]
+    return []

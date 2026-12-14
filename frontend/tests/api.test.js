@@ -21,6 +21,12 @@ describe('importarFavoritos', () => {
     const resultado = await importarFavoritos(arquivoFake())
 
     expect(axios.post).toHaveBeenCalledOnce()
+    const [urlChamada, corpoEnviado] = vi.mocked(axios.post).mock.calls[0]
+    expect(urlChamada).toBe('/api/bookmarks/import')
+    expect(corpoEnviado).toBeInstanceOf(FormData)
+    const arquivoEnviado = corpoEnviado.get('file')
+    expect(arquivoEnviado).toBeInstanceOf(File)
+    expect(arquivoEnviado.name).toBe('bookmarks.html')
     expect(resultado.total).toBe(2)
     expect(resultado.bookmarks[0].titulo).toBe('X')
   })

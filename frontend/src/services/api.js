@@ -19,7 +19,7 @@ export async function importarFavoritos(arquivo) {
       const detalhe = erro.response.data?.detail ?? `HTTP ${erro.response.status}`
       throw new Error(traduzirErro(erro.response.status, detalhe), { cause: erro })
     }
-    throw new Error('Não foi possível conectar ao backend. Ele está rodando em :8000?', { cause: erro })
+    throw new Error('Não foi possível conectar ao backend. Ele está rodando em :8080?', { cause: erro })
   }
 }
 

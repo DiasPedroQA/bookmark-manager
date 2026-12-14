@@ -1,3 +1,5 @@
+BOOKMARK_HOST ?= 127.0.0.1
+
 # Makefile do Bookmark Manager.
 #
 # Uso: `make` (ou `make help`) lista os alvos.
@@ -64,10 +66,10 @@ serve:
 	cd $(BACKEND) && .venv/bin/uvicorn src.infraestrutura.aplicacao_web:iniciar_aplicacao --factory --reload --host 127.0.0.1 --port 8080
 
 run:
-	cd $(BACKEND) && .venv/bin/uvicorn src.infraestrutura.aplicacao_web:iniciar_aplicacao --factory --host 0.0.0.0 --port 8080
+	cd $(BACKEND) && .venv/bin/uvicorn src.infraestrutura.aplicacao_web:iniciar_aplicacao --factory --host $(BOOKMARK_HOST) --port 8080
 
 run-api-only:
-	cd $(BACKEND) && UI_ENABLED=false .venv/bin/uvicorn src.infraestrutura.aplicacao_web:iniciar_aplicacao --factory --host 0.0.0.0 --port 8080
+	cd $(BACKEND) && UI_ENABLED=false .venv/bin/uvicorn src.infraestrutura.aplicacao_web:iniciar_aplicacao --factory --host $(BOOKMARK_HOST) --port 8080
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
