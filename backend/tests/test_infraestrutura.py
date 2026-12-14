@@ -1,5 +1,6 @@
 """Testes consolidados de configuração e filesystem concreto."""
 
+import os
 from pathlib import Path
 
 import pytest
@@ -105,3 +106,12 @@ def test_adapter_tolera_symlink_quebrado(tmp_path: Path) -> None:
     (tmp_path / "quebrado").symlink_to(tmp_path / "nao-existe")
 
     assert "a.txt" in _nomes_listados(_criar_adapter(tmp_path))
+
+
+@pytest.mark.skipif(os.name == "nt", reason="raiz '/' só existe em sistemas POSIX")
+def test_adapter_aceita_raiz_do_sistema(tmp_path: Path) -> None:
+    """Com raiz '/', subpastas válidas podem ser listadas."""
+    (tmp_path / "a.txt").write_text("x", encoding="utf-8")
+    caminho_real = Path(os.path.realpath(tmp_path))
+    adapter = _criar_adapter(Path("/"))
+    assert "a.txt" in _nomes_listados(adapter, caminho_real.relative_to("/").as_posix())

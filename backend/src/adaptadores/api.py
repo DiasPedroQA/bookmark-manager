@@ -156,6 +156,24 @@ def listar_diretorio(
     return ResultadoListagemDiretorioSchema.a_partir_de_resultado(caso_uso.listar_diretorio(path))
 
 
+TAMANHO_BLOCO_UPLOAD = 64 * 1024
+
+
+async def _ler_upload_limitado(arquivo: UploadFile, limite_bytes: int) -> bytes:
+    """Lê o upload em blocos e aborta com 413 assim que passar do limite."""
+    blocos: list[bytes] = []
+    total_bytes = 0
+    while bloco := await arquivo.read(TAMANHO_BLOCO_UPLOAD):
+        total_bytes += len(bloco)
+        if total_bytes > limite_bytes:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Arquivo excede o limite de {limite_bytes} bytes",
+            )
+        blocos.append(bloco)
+    return b"".join(blocos)
+
+
 router_favoritos = APIRouter(tags=["favoritos"])
 
 
@@ -165,7 +183,8 @@ async def importar_favoritos(
     file: UploadFile,
 ) -> ResultadoImportacaoSchema:
     """Importa um HTML sem persistir favoritos."""
-    conteudo = await file.read()
+    limite_upload = request.app.state.configuracoes.tamanho_maximo_upload
+    conteudo = await _ler_upload_limitado(file, limite_upload)
     try:
         resultado = ImportarFavoritos().importar_html(
             nome_arquivo=file.filename or "",

@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.scripts]
-bookmark-manager = "src.principal:principal"
+bookmark-manager = "src.principal:main"
 
 [project.optional-dependencies]
 dev = [

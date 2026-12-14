@@ -91,6 +91,8 @@ def registrar_pagina_importacao(
                 ui.label(f"{len(importado.favoritos)} favorito(s) importado(s)")
 
         envio = ui.upload(
+            max_file_size=tamanho_maximo_upload,
+            on_rejected=lambda: ui.notify("Arquivo maior que o limite permitido", type="negative"),
             label="Arquivo HTML de favoritos",
             on_upload=tratar_upload,
         )

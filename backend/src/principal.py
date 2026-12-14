@@ -1,5 +1,7 @@
 """Ponto de entrada do servidor FastAPI."""
 
+import os
+
 import uvicorn
 
 from src.infraestrutura.registros import configurar_registros
@@ -11,7 +13,7 @@ def main() -> None:
     uvicorn.run(
         app="src.infraestrutura.aplicacao_web:iniciar_aplicacao",
         factory=True,
-        host="0.0.0.0",
+        host=os.environ.get("BOOKMARK_HOST", "127.0.0.1"),
         port=8080,
     )
 

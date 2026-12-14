@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import stat
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -65,8 +66,9 @@ class AdaptadorSistemaArquivosPathlib(PortaSistemaArquivos):
         resultado: list[EntradaArquivo] = []
         for entrada in entradas_materializadas:
             try:
+                eh_link_simbolico = entrada.is_symlink()
                 caminho_entrada_real = os.path.realpath(entrada.path)
-                if entrada.is_symlink() and not self._esta_dentro(caminho_entrada_real):
+                if eh_link_simbolico and not self._esta_dentro(caminho_entrada_real):
                     continue
                 metadados = entrada.stat(follow_symlinks=True)
                 caminho_relativo = (
@@ -85,12 +87,12 @@ class AdaptadorSistemaArquivosPathlib(PortaSistemaArquivos):
                     nome=entrada.name,
                     caminho_arquivo=caminho_relativo_dominio,
                     tamanho_bytes=metadados.st_size,
-                    eh_link_simbolico=entrada.is_symlink(),
+                    eh_link_simbolico=eh_link_simbolico,
                     data_modificacao=datetime.fromtimestamp(
                         metadados.st_mtime,
                         UTC,
                     ),
-                    eh_pasta=entrada.is_dir(follow_symlinks=True),
+                    eh_pasta=stat.S_ISDIR(metadados.st_mode),
                 )
             )
 
@@ -104,5 +106,4 @@ class AdaptadorSistemaArquivosPathlib(PortaSistemaArquivos):
             raise LinkSimbolicoForaDaRaiz("caminho aponta para fora da raiz")
 
     def _esta_dentro(self, caminho_real: str) -> bool:
-        raiz = self._raiz_sistema_arquivos.raiz
-        return caminho_real == raiz or caminho_real.startswith(f"{raiz}{os.sep}")
+        return Path(caminho_real).is_relative_to(Path(self._raiz_sistema_arquivos.raiz))

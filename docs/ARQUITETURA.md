@@ -2,12 +2,12 @@
 
 ## Fluxo de dependências
 
-`domain <- application <- adapters <- infrastructure`
+`dominio <- aplicacao <- adaptadores <- infraestrutura`
 
-- `domain`: entidades, value objects, portas e exceções. Somente `stdlib`.
-- `application`: casos de uso e DTOs puros.
-- `adapters`: REST Pydantic e UI.
-- `infrastructure`: configuração, filesystem, banco, composição e servidor.
+- `dominio`: entidades, value objects, portas e exceções. Somente `stdlib`.
+- `aplicacao`: casos de uso e DTOs puros.
+- `adaptadores`: REST Pydantic e UI.
+- `infraestrutura`: configuração, filesystem, banco, composição e servidor.
 
 ## Regras
 
@@ -15,7 +15,7 @@
 2. A sandbox do filesystem pertence ao value object de domínio.
 3. Pydantic permanece em schemas dos adaptadores e settings de infraestrutura.
 4. Adaptadores não importam infraestrutura diretamente.
-5. Infraestrutura não importa `adapters/api` nem `adapters/ui`.
+5. Infraestrutura não importa `adaptadores/api` nem `adaptadores/interface_usuario`.
 
 ## Estrutura vertical
 
@@ -23,21 +23,21 @@ A condensação mantém uma estrutura por camada e um módulo por feature:
 
 ```text
 backend/src/
-├── domain/
+├── dominio/
 │   ├── arquivos.py
 │   └── favoritos.py
-├── application/
+├── aplicacao/
 │   ├── arquivos.py
 │   └── favoritos.py
-├── adapters/
+├── adaptadores/
 │   ├── api.py
-│   └── ui.py
-└── infrastructure/
-    ├── config.py
-    ├── container.py
-    ├── filesystem.py
-    ├── logging.py
-    └── web.py
+│   └── interface_usuario.py
+└── infraestrutura/
+    ├── configuracoes.py
+    ├── composicao.py
+    ├── arquivos.py
+    ├── registros.py
+    └── aplicacao_web.py
 ```
 
 Cada módulo concentra os DTOs, entidades e casos de uso relacionados. A espelhagem
@@ -45,17 +45,17 @@ repetida de diretórios foi substituída por testes enxutos em `backend/tests/`:
 
 ```text
 tests/
-├── fakes.py
-├── test_domain.py
-├── test_application.py
+├── simulacoes.py
+├── test_dominio.py
+├── test_aplicacao.py
 ├── test_api.py
-├── test_infrastructure.py
-└── test_architecture.py
+├── test_infraestrutura.py
+└── test_arquitetura.py
 ```
 
 ## Entrypoint
 
-O backend oficial é criado por `src/infrastructure/web/app_factory.py`.
+O backend oficial é criado por `src/infraestrutura/aplicacao_web.py`.
 Os endpoints existentes são:
 
 - `/backend_ok` e `/frontend_ok`;
@@ -70,5 +70,15 @@ O diretório `backend/app/` não faz mais parte da aplicação.
 - Use case importando FastAPI, NiceGUI ou `pathlib`.
 - Entidade com `pathlib.Path`.
 - Lógica de negócio em routers.
-- Fakes em `infrastructure`.
-- Pydantic em `domain`.
+- Fakes em `infraestrutura`.
+- Pydantic em `dominio`.
+
+## Riscos aceitos
+
+- **Troca de symlink durante a listagem (TOCTOU):** entre a checagem de contenção e o
+  `os.scandir`, outro processo local poderia trocar a pasta por um symlink externo.
+  Aceito porque o servidor escuta em `127.0.0.1` por padrão (`BOOKMARK_HOST`) e o app é
+  de uso pessoal: quem consegue explorar isso já tem acesso à máquina. Revisitar antes
+  de expor o app na rede.
+- **Upload pela interface NiceGUI:** o limite de tamanho é aplicado no navegador
+  (`max_file_size`); a API REST lê em blocos e responde 413 ao passar do limite.

@@ -11,7 +11,7 @@ make run
 make run-api-only
 ```
 
-Consulte [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e os ADRs em [docs/adr/](docs/adr/)
+Consulte [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e os ADRs em [docs/adr/](docs/adr/)
 para as regras arquiteturais e decisões técnicas.
 
 O Bookmark Manager é uma aplicação pessoal desenvolvida para importar, armazenar, organizar e pesquisar favoritos exportados de navegadores, oferecendo uma experiência centralizada de gerenciamento sem depender de serviços externos.
@@ -51,7 +51,7 @@ O projeto utiliza uma arquitetura separada entre frontend e backend, com comunic
 | ---------- | ---------------------------------- |
 | Python     | Linguagem principal                |
 | FastAPI    | Construção da API                  |
-| NiceGUI | Interface Python opcional |
+| NiceGUI    | Interface Python opcional          |
 | Pytest     | Testes automatizados do backend    |
 | Ruff       | Lint                               |
 | Mypy       | Checagem estática de tipos         |
@@ -70,10 +70,10 @@ bookmark-manager/
 │
 ├── backend/
 │ ├── src/
-│ │ ├── domain/ # Regras e contratos puros
-│ │ ├── application/ # Casos de uso de arquivos e favoritos
-│ │ ├── adapters/ # API REST e UI opcional
-│ │ └── infrastructure/ # Configuração, filesystem e composição
+│ │ ├── dominio/ # Regras e contratos puros
+│ │ ├── aplicacao/ # Casos de uso de arquivos e favoritos
+│ │ ├── adaptadores/ # API REST e UI opcional
+│ │ └── infraestrutura/ # Configuração, filesystem e composição
 │ │
 │ ├── tests/ # Testes consolidados por responsabilidade
 │ ├── pyproject.toml # Config unificada: ruff, mypy, pytest, coverage

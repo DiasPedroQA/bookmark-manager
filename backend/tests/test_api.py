@@ -40,7 +40,12 @@ def test_importacao_e_exportacao(iniciar_backend: FastAPI) -> None:
         },
     )
     assert resposta_exportacao.status_code == 200
-    assert '"url": "https://x.example"' in resposta_exportacao.text
+    itens_json = [
+        objeto
+        for objeto in _objetos_json(resposta_exportacao.json())
+        if objeto.get("url") == "https://x.example"
+    ]
+    assert len(itens_json) == 1
 
 
 def test_formato_exportacao_invalido(iniciar_backend: FastAPI) -> None:
@@ -67,3 +72,12 @@ def test_modos_interface(
     cliente = TestClient(iniciar_frontend)
     assert cliente.get("/explorer").status_code == 200
     assert cliente.get("/favoritos/import").status_code == 200
+
+
+def _objetos_json(no: object) -> list[dict[str, object]]:
+    """Coleta todos os objetos JSON (dicts), em qualquer nível de aninhamento."""
+    if isinstance(no, dict):
+        return [no, *(objeto for valor in no.values() for objeto in _objetos_json(valor))]
+    if isinstance(no, list):
+        return [objeto for item in no for objeto in _objetos_json(item)]
+    return []
