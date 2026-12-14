@@ -3,10 +3,10 @@
 import logging
 
 
-def configure_logging(level: str) -> None:
+def configurar_registros(nivel: str) -> None:
     """Configura o formato e o nível dos logs da aplicação."""
     logging.basicConfig(
-        level=level,
+        level=nivel,
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
         force=True,
     )

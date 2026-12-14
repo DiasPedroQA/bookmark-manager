@@ -58,7 +58,7 @@ tests/
 O backend oficial é criado por `src/infrastructure/web/app_factory.py`.
 Os endpoints existentes são:
 
-- `/healthz` e `/readyz`;
+- `/backend_ok` e `/frontend_ok`;
 - `/api/v1/arquivos`;
 - `/api/bookmarks/import`.
 - `/api/bookmarks/export`.
