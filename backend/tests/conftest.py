@@ -5,18 +5,27 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI
 
-from src.infrastructure.config import Settings
-from src.infrastructure.web import create_app
+from src.infraestrutura.aplicacao_web import iniciar_aplicacao
+from src.infraestrutura.configuracoes import ConfiguracoesAplicacao
 
 
 @pytest.fixture
-def app_api_only() -> FastAPI:
+def iniciar_backend() -> FastAPI:
     """Cria a aplicação no modo API-only."""
-    return create_app(settings=Settings(filesystem_root=Path("./data"), ui_enabled=False))
+    return iniciar_aplicacao(
+        configuracoes=ConfiguracoesAplicacao(
+            raiz_sistema_arquivos=Path("./data"),
+            interface_usuario_ativada=False,
+        )
+    )
 
 
 @pytest.fixture
-def app_with_ui(monkeypatch: pytest.MonkeyPatch) -> FastAPI:
-    """Cria a aplicação com UI habilitada."""
-    monkeypatch.setenv("UI_ENABLED", "true")
-    return create_app(settings=Settings(filesystem_root=Path("./data"), ui_enabled=True))
+def iniciar_frontend() -> FastAPI:
+    """Cria a aplicação com interface habilitada."""
+    return iniciar_aplicacao(
+        configuracoes=ConfiguracoesAplicacao(
+            raiz_sistema_arquivos=Path("./data"),
+            interface_usuario_ativada=True,
+        )
+    )

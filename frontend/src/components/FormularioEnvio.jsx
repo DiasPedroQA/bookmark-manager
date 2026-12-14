@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-function UploadForm({ onUpload, enviando }) {
+function FormularioEnvio({ aoEnviar, enviando }) {
   const [arquivo, setArquivo] = useState(null)
   const [erroLocal, setErroLocal] = useState('')
 
@@ -15,18 +15,18 @@ function UploadForm({ onUpload, enviando }) {
     setArquivo(escolhido)
   }
 
-  async function handleSubmit(evento) {
+  async function enviarFormulario(evento) {
     evento.preventDefault()
     if (!arquivo) {
       setErroLocal('Selecione um arquivo.')
       return
     }
     setErroLocal('')
-    await onUpload(arquivo)
+    await aoEnviar(arquivo)
   }
 
   return (
-    <form onSubmit={handleSubmit} className="upload-form">
+    <form onSubmit={enviarFormulario} className="formulario-envio">
       <label htmlFor="arquivo-input" className="upload-label">
         {arquivo ? `📄 ${arquivo.name}` : '📁 Escolher arquivo HTML'}
       </label>
@@ -52,4 +52,4 @@ function ehHtml(nome) {
   return minusculo.endsWith('.html') || minusculo.endsWith('.htm')
 }
 
-export default UploadForm
+export default FormularioEnvio

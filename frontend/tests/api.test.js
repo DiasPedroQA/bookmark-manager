@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import axios from 'axios'
-import { importBookmarks } from '../src/services/api'
+import { importarFavoritos } from '../src/services/api'
 
 vi.mock('axios')
 
@@ -8,7 +8,7 @@ function arquivoFake(nome = 'bookmarks.html') {
   return new File(['<html/>'], nome, { type: 'text/html' })
 }
 
-describe('importBookmarks', () => {
+describe('importarFavoritos', () => {
   beforeEach(() => {
     vi.mocked(axios.post).mockReset()
   })
@@ -18,7 +18,7 @@ describe('importBookmarks', () => {
       data: { total: 2, bookmarks: [{ titulo: 'X', url: 'https://x', add_date: '', caminho_da_pasta: [] }] },
     })
 
-    const resultado = await importBookmarks(arquivoFake())
+    const resultado = await importarFavoritos(arquivoFake())
 
     expect(axios.post).toHaveBeenCalledOnce()
     expect(resultado.total).toBe(2)
@@ -30,7 +30,7 @@ describe('importBookmarks', () => {
       response: { status: 400, data: { detail: "Arquivo deve ter extensão .html ou .htm" } },
     })
 
-    await expect(importBookmarks(arquivoFake())).rejects.toThrow(/arquivo inválido/i)
+    await expect(importarFavoritos(arquivoFake())).rejects.toThrow(/arquivo inválido/i)
   })
 
   it('traduz erro 413 (arquivo grande)', async () => {
@@ -38,7 +38,7 @@ describe('importBookmarks', () => {
       response: { status: 413, data: { detail: 'excede o limite' } },
     })
 
-    await expect(importBookmarks(arquivoFake())).rejects.toThrow(/arquivo muito grande/i)
+    await expect(importarFavoritos(arquivoFake())).rejects.toThrow(/arquivo muito grande/i)
   })
 
   it('traduz erro 422 (sem arquivo)', async () => {
@@ -46,12 +46,12 @@ describe('importBookmarks', () => {
       response: { status: 422, data: { detail: 'Field required' } },
     })
 
-    await expect(importBookmarks(arquivoFake())).rejects.toThrow(/selecione um arquivo/i)
+    await expect(importarFavoritos(arquivoFake())).rejects.toThrow(/selecione um arquivo/i)
   })
 
   it('traduz erro de rede (sem response)', async () => {
     vi.mocked(axios.post).mockRejectedValue(new Error('Network Error'))
 
-    await expect(importBookmarks(arquivoFake())).rejects.toThrow(/conectar ao backend/i)
+    await expect(importarFavoritos(arquivoFake())).rejects.toThrow(/conectar ao backend/i)
   })
 })

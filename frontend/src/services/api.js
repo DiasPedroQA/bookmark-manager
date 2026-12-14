@@ -7,7 +7,7 @@ import axios from 'axios'
  * @returns {Promise<{total: number, bookmarks: Array<{titulo: string, url: string, add_date: string, caminho_da_pasta: string[]}>}>}
  * @throws {Error} mensagem amigável em caso de falha
  */
-export async function importBookmarks(arquivo) {
+export async function importarFavoritos(arquivo) {
   const form = new FormData()
   form.append('file', arquivo)
 

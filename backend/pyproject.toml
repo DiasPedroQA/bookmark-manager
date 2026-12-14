@@ -13,6 +13,9 @@ dependencies = [
     "pydantic-settings>=2.7",
 ]
 
+[project.scripts]
+bookmark-manager = "src.principal:principal"
+
 [project.optional-dependencies]
 dev = [
     "ruff>=0.8",
@@ -82,11 +85,11 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Domain imports only stdlib"
 type = "forbidden"
-source_modules = ["src.domain"]
+source_modules = ["src.dominio"]
 forbidden_modules = [
-    "src.application",
-    "src.adapters",
-    "src.infrastructure",
+    "src.aplicacao",
+    "src.adaptadores",
+    "src.infraestrutura",
     "fastapi",
     "nicegui",
     "pydantic",
@@ -98,10 +101,10 @@ forbidden_modules = [
 [[tool.importlinter.contracts]]
 name = "Application is inward-only"
 type = "forbidden"
-source_modules = ["src.application"]
+source_modules = ["src.aplicacao"]
 forbidden_modules = [
-    "src.adapters",
-    "src.infrastructure",
+    "src.adaptadores",
+    "src.infraestrutura",
     "fastapi",
     "nicegui",
     "uvicorn",
@@ -111,15 +114,15 @@ forbidden_modules = [
 [[tool.importlinter.contracts]]
 name = "Adapters do not import infrastructure"
 type = "forbidden"
-source_modules = ["src.adapters"]
-forbidden_modules = ["src.infrastructure"]
+source_modules = ["src.adaptadores"]
+forbidden_modules = ["src.infraestrutura"]
 
 [[tool.importlinter.contracts]]
 name = "Arquitetura em camadas"
 type = "layers"
 layers = [
-    "src.infrastructure",
-    "src.adapters",
-    "src.application",
-    "src.domain",
+    "src.infraestrutura",
+    "src.adaptadores",
+    "src.aplicacao",
+    "src.dominio",
 ]

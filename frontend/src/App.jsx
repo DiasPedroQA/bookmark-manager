@@ -1,7 +1,7 @@
-import ImportPage from './pages/ImportPage'
+import PaginaImportacao from './pages/PaginaImportacao'
 
 function App() {
-  return <ImportPage />
+  return <PaginaImportacao />
 }
 
 export default App

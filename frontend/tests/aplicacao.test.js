@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 
-describe("app", () => {
+describe("aplicação", () => {
 
-  it("application name exists", () => {
+  it("nome da aplicação existe", () => {
 
     const appName = "Bookmark Manager";
 
