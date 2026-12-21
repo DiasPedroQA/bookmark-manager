@@ -4,6 +4,7 @@ function FormularioEnvio({ aoEnviar, enviando }) {
   const [arquivo, setArquivo] = useState(null)
   const [erroLocal, setErroLocal] = useState('')
 
+// sourcery skip: avoid-function-declarations-in-blocks
   function handleChange(evento) {
     const escolhido = evento.target.files?.[0] ?? null
     if (escolhido && !ehHtml(escolhido.name)) {

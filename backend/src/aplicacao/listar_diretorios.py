@@ -2,7 +2,12 @@
 
 from dataclasses import dataclass
 
-from src.dominio.arquivos import CaminhoRelativo, EntradaArquivo, PortaSistemaArquivos
+from src.dominio.sistema_arquivos import (
+    CaminhoRelativo,
+    Diretorio,
+    EntradaArquivo,
+    PortaSistemaArquivos,
+)
 
 
 @dataclass(frozen=True)
@@ -31,12 +36,12 @@ class ListarDiretorios:
 
     def __init__(self, porta_sistema_arquivos: PortaSistemaArquivos) -> None:
         """Recebe a porta de sistema de arquivos."""
-        self._porta_sistema_arquivos = porta_sistema_arquivos
+        self._porta_sistema_arquivos: PortaSistemaArquivos = porta_sistema_arquivos
 
     def listar_diretorio(self, caminho_relativo: str) -> ResultadoListagemDiretorio:
         """Lista o diretório relativo à raiz configurada."""
         caminho_pasta = CaminhoRelativo(caminho_bruto=caminho_relativo)
-        diretorio = self._porta_sistema_arquivos.listar_diretorio(caminho_pasta)
+        diretorio: Diretorio = self._porta_sistema_arquivos.listar_diretorio(caminho_pasta)
         entradas_ordenadas: list[EntradaArquivo] = sorted(
             diretorio.itens_filhos,
             key=lambda entrada: (
@@ -45,7 +50,7 @@ class ListarDiretorios:
                 entrada.nome,
             ),
         )
-        itens = tuple(
+        itens: tuple[InformacaoEntradaArquivo, ...] = tuple(
             InformacaoEntradaArquivo(
                 nome=entrada.nome,
                 caminho_relativo=entrada.caminho_arquivo.caminho_bruto,

@@ -6,7 +6,7 @@ function ListaFavoritos({ favoritos }) {
         </p>
       )
     }
-  
+
     return (
       <table className="lista-favoritos">
         <thead>
@@ -36,5 +36,5 @@ function ListaFavoritos({ favoritos }) {
       </table>
     )
   }
-  
+
   export default ListaFavoritos

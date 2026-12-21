@@ -7,7 +7,7 @@ import stat
 from datetime import UTC, datetime
 from pathlib import Path
 
-from src.dominio.arquivos import (
+from src.dominio.sistema_arquivos import (
     AcessoNegado,
     CaminhoEsperadoDiretorio,
     CaminhoInexistente,
@@ -18,13 +18,14 @@ from src.dominio.arquivos import (
     PortaSistemaArquivos,
 )
 
+_SUFIXOS_IGNORADOS = (".db", ".db-journal", ".db-wal", ".db-shm")
 
 class RaizSistemaArquivos:
     """Raiz absoluta preparada para uso pelo adapter."""
 
     def __init__(self, raiz: Path) -> None:
         """Recebe a raiz configurada."""
-        self._raiz = raiz.expanduser().resolve()
+        self._raiz: Path = raiz.expanduser().resolve()
 
     @property
     def raiz(self) -> str:
@@ -43,17 +44,19 @@ class AdaptadorSistemaArquivosPathlib(PortaSistemaArquivos):
 
     def __init__(self, raiz_sistema_arquivos: RaizSistemaArquivos) -> None:
         """Recebe a raiz já preparada."""
-        self._raiz_sistema_arquivos = raiz_sistema_arquivos
+        self._raiz_sistema_arquivos: RaizSistemaArquivos = raiz_sistema_arquivos
 
     def listar_diretorio(self, caminho_pasta: CaminhoRelativo) -> Diretorio:
         """Lista entradas visíveis dentro da raiz."""
-        caminho_absoluto = caminho_pasta.resolver_dentro_da_raiz(self._raiz_sistema_arquivos.raiz)
-        caminho_real = os.path.realpath(caminho_absoluto)
+        caminho_absoluto: str = caminho_pasta.resolver_dentro_da_raiz(
+            self._raiz_sistema_arquivos.raiz
+        )
+        caminho_real: str = os.path.realpath(caminho_absoluto)
         self._rejeitar_escape(caminho_real)
 
         try:
             with os.scandir(caminho_real) as entradas:
-                entradas_materializadas = list(entradas)
+                entradas_materializadas: list[os.DirEntry[str]] = list(entradas)
         except FileNotFoundError as erro:
             raise CaminhoInexistente(f"{caminho_pasta.caminho_bruto} não existe") from erro
         except NotADirectoryError as erro:
@@ -65,13 +68,18 @@ class AdaptadorSistemaArquivosPathlib(PortaSistemaArquivos):
 
         resultado: list[EntradaArquivo] = []
         for entrada in entradas_materializadas:
+            if any(
+                entrada.name.endswith(sufixo)
+                for sufixo in _SUFIXOS_IGNORADOS
+            ):
+                continue
             try:
-                eh_link_simbolico = entrada.is_symlink()
-                caminho_entrada_real = os.path.realpath(entrada.path)
-                if eh_link_simbolico and not self._esta_dentro(caminho_entrada_real):
+                eh_link_simbolico: bool = entrada.is_symlink()
+                caminho_entrada_real: str = os.path.realpath(entrada.path)
+                if eh_link_simbolico and not self._esta_dentro(caminho_real=caminho_entrada_real):
                     continue
-                metadados = entrada.stat(follow_symlinks=True)
-                caminho_relativo = (
+                metadados: os.stat_result = entrada.stat(follow_symlinks=True)
+                caminho_relativo: Path = (
                     Path(entrada.path)
                     .absolute()
                     .relative_to(Path(self._raiz_sistema_arquivos.raiz))

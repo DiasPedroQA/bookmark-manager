@@ -57,6 +57,10 @@ class ConfiguracoesAplicacao(BaseSettings):
         default=Path.cwd() / "data",
         alias="FILESYSTEM_ROOT",
     )
+    caminho_banco_favoritos: Path = Field(
+        default=Path.cwd() / "data" / "favoritos.db",
+        alias="BOOKMARKS_DB_PATH",
+    )
     interface_usuario_ativada: bool = Field(default=False, alias="UI_ENABLED")
     prefixo_api: str = Field(default="/api/v1", alias="API_PREFIX")
     nivel_logs: str = Field(default="INFO", alias="LOG_LEVEL")

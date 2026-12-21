@@ -80,9 +80,7 @@ class CaminhoRelativo:
     @property
     def nome(self) -> str:
         """Retorna o último componente do caminho."""
-        if self.eh_raiz:
-            return "."
-        return self.caminho_bruto.rsplit("/", maxsplit=1)[-1]
+        return "." if self.eh_raiz else self.caminho_bruto.rsplit("/", maxsplit=1)[-1]
 
     def resolver_dentro_da_raiz(self, raiz: str) -> str:
         """Resolve o caminho léxico dentro da raiz absoluta."""
