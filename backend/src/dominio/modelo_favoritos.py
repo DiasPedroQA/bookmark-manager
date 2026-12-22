@@ -128,7 +128,7 @@ class Favorito:
     modificado_em: str | None = None
     etiquetas: tuple[str, ...] = ()
     icone: Icone | None = None
-    id_favorito: int = None
+    id_favorito: int | None = None
 
     @property
     def url_canonica(self) -> str | None:
