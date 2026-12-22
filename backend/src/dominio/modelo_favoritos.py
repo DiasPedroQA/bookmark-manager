@@ -1,3 +1,5 @@
+# pylint: disable=line-too-long
+
 """Entidade, value objects, parser e porta de repositório de favoritos."""
 
 from __future__ import annotations
@@ -43,8 +45,7 @@ def _canonicalizar_url(url: str) -> str | None:
     host: str = (partes.hostname or "").lower()
     if not host:
         return None
-    if host.startswith("www."):
-        host = host[4:]
+    host = host.removeprefix("www.")
     porta: int | None = partes.port
     if (scheme == "http" and porta in (None, 80)) or (scheme == "https" and porta in (None, 443)):
         netloc: str = host

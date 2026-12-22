@@ -1,3 +1,5 @@
+# pylint: disable=line-too-long
+
 """Casos de uso puros para importar, listar, atualizar e exportar favoritos."""
 
 from __future__ import annotations
@@ -203,16 +205,22 @@ class AtualizarFavorito:
         if caminho_da_pasta is not None:
             campos["caminho_da_pasta"] = caminho_da_pasta
 
-        novo: Favorito = replace(existente, **campos)
+        novo: Favorito = replace(
+            existente,
+            titulo=titulo if titulo is not None else existente.titulo,
+            url=url if url is not None else existente.url,
+            etiquetas=etiquetas if etiquetas is not None else existente.etiquetas,
+            caminho_da_pasta=caminho_da_pasta if caminho_da_pasta is not None else existente.caminho_da_pasta,
+        )
 
         if url is not None and url != existente.url:
             canonica: UrlCanonica | None = UrlCanonica.de_url_bruta(url)
             if canonica is not None:
-                conflito = self._repo.obter_por_url_canonica(canonica.valor, ignorar_id=id_favorito)
+                conflito: Favorito | None = self._repo.obter_por_url_canonica(canonica.valor, ignorar_id=id_favorito)
                 if conflito is not None and conflito.id_favorito is not None:
-                    raise UrlJaExiste(conflito.id_favorito, url)
+                    raise UrlJaExiste(conflito_com_id=conflito.id_favorito, url=url)
 
-        atualizado: Favorito | None = self._repo.atualizar(novo)
+        atualizado: Favorito | None = self._repo.atualizar(favorito=novo)
         if atualizado is None:
             raise FavoritoNaoEncontrado(f"Favorito #{id_favorito} não encontrado")
         return atualizado

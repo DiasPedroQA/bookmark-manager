@@ -9,7 +9,7 @@ from src.infraestrutura.registros import configurar_registros
 
 def main() -> None:
     """Inicia o servidor local."""
-    configurar_registros("INFO")
+    configurar_registros(nivel="INFO")
     uvicorn.run(
         app="src.infraestrutura.aplicacao_web:iniciar_aplicacao",
         factory=True,

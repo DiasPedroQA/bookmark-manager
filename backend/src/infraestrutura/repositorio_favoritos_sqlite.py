@@ -1,3 +1,5 @@
+# pylint: disable=line-too-long
+
 """Adapter SQLite para o repositório de favoritos."""
 
 from __future__ import annotations

@@ -1,3 +1,5 @@
+# pylint: disable=line-too-long
+
 """Páginas NiceGUI que chamam casos de uso diretamente por DI."""
 
 from nicegui import ui
@@ -6,7 +8,7 @@ from nicegui.elements.input import Input
 from nicegui.elements.select import Select
 from nicegui.elements.table import Table
 from nicegui.elements.upload import Upload
-from nicegui.events import UploadEventArguments
+from nicegui.events import GenericEventArguments, UploadEventArguments
 
 from src.aplicacao.listar_diretorios import ListarDiretorios, ResultadoListagemDiretorio
 from src.aplicacao.operacoes_favoritos import (
@@ -225,7 +227,7 @@ def registrar_pagina_lista_favoritos(
             )
             carregar()
 
-        def ao_remover(evento) -> None:
+        def ao_remover(evento: GenericEventArguments) -> None:
             valor = evento.args
             if isinstance(valor, list):
                 valor = valor[0]
