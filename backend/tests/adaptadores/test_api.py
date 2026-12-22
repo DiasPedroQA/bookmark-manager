@@ -49,8 +49,7 @@ def _html(*entradas: str) -> bytes:
 
 def _html_pasta(pasta: str, *links: str) -> bytes:
     """HTML Netscape com os links dentro de uma pasta."""
-    return (f"<DL><p><DT><H3>{pasta}</H3><DL><p>" + "".join(
-        links) + "</DL><p></DL><p>").encode()
+    return (f"<DL><p><DT><H3>{pasta}</H3><DL><p>" + "".join(links) + "</DL><p></DL><p>").encode()
 
 
 def _link(url: str, titulo: str = "A", **attrs: str) -> str:
@@ -578,16 +577,14 @@ class TestExportacao:
     def test_csv(self, client: TestClient) -> None:
         """``format=csv`` → CSV."""
         self._assert_exportacao(
-            client, file_format="csv",
-            content_type="text/csv",
-            trecho="title,url,data_adicao,folder_path")
+            client, file_format="csv", content_type="text/csv", trecho="title,url,data_adicao,folder_path"
+        )
 
     def test_markdown(self, client: TestClient) -> None:
         """``format=markdown`` → Markdown."""
         self._assert_exportacao(
-            client, file_format="markdown",
-            content_type="text/markdown",
-            trecho="# Favoritos Exportados")
+            client, file_format="markdown", content_type="text/markdown", trecho="# Favoritos Exportados"
+        )
 
     def _assert_exportacao(
         self,

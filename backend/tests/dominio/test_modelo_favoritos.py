@@ -24,33 +24,27 @@ class TestUrlCanonica:
 
     def test_lowercase_scheme_e_host(self) -> None:
         """Devolve esquema e host em minúsculas."""
-        assert str(UrlCanonica.de_url_bruta(
-            url="HTTPS://EX.COM/Path")) == "https://ex.com/Path"
+        assert str(UrlCanonica.de_url_bruta(url="HTTPS://EX.COM/Path")) == "https://ex.com/Path"
 
     def test_remove_www(self) -> None:
         """Remove o subdomínio 'www'."""
-        assert str(UrlCanonica.de_url_bruta(
-            url="https://www.example.com/x")) == "https://example.com/x"
+        assert str(UrlCanonica.de_url_bruta(url="https://www.example.com/x")) == "https://example.com/x"
 
     def test_remove_porta_default_http(self) -> None:
         """Remove porta padrão do HTTP."""
-        assert str(UrlCanonica.de_url_bruta(
-            url="http://example.com:80/a")) == "http://example.com/a"
+        assert str(UrlCanonica.de_url_bruta(url="http://example.com:80/a")) == "http://example.com/a"
 
     def test_remove_porta_default_https(self) -> None:
         """Remove porta padrão do HTTPS."""
-        assert str(UrlCanonica.de_url_bruta(
-            url="https://example.com:443/a")) == "https://example.com/a"
+        assert str(UrlCanonica.de_url_bruta(url="https://example.com:443/a")) == "https://example.com/a"
 
     def test_mantem_porta_nao_default(self) -> None:
         """Mantém porta não padrão."""
-        assert str(UrlCanonica.de_url_bruta(
-            url="http://example.com:8080/a")) == "http://example.com:8080/a"
+        assert str(UrlCanonica.de_url_bruta(url="http://example.com:8080/a")) == "http://example.com:8080/a"
 
     def test_mantem_porta_80_em_https(self) -> None:
         """Mantém porta 80 em HTTPS."""
-        assert str(UrlCanonica.de_url_bruta(
-            url="https://example.com:80/a")) == "https://example.com:80/a"
+        assert str(UrlCanonica.de_url_bruta(url="https://example.com:80/a")) == "https://example.com:80/a"
 
     def test_remove_parametros_utm_case_insensitive(self) -> None:
         """Remove parâmetros UTM de forma case-insensitive."""
@@ -64,18 +58,15 @@ class TestUrlCanonica:
 
     def test_ordena_query_params(self) -> None:
         """Ordena parâmetros de query em ordem alfabética."""
-        assert str(UrlCanonica.de_url_bruta(
-            url="https://ex.com/a?b=2&a=1")) == "https://ex.com/a?a=1&b=2"
+        assert str(UrlCanonica.de_url_bruta(url="https://ex.com/a?b=2&a=1")) == "https://ex.com/a?a=1&b=2"
 
     def test_remove_barra_raiz(self) -> None:
         """Remove barra final em path raiz."""
-        assert str(UrlCanonica.de_url_bruta(
-            url="https://ex.com/")) == "https://ex.com"
+        assert str(UrlCanonica.de_url_bruta(url="https://ex.com/")) == "https://ex.com"
 
     def test_mantem_barra_em_path_nao_raiz(self) -> None:
         """Mantém barra final em path que não seja raiz."""
-        assert str(UrlCanonica.de_url_bruta(
-            url="https://ex.com/a/")) == "https://ex.com/a/"
+        assert str(UrlCanonica.de_url_bruta(url="https://ex.com/a/")) == "https://ex.com/a/"
 
     def test_mantem_fragmento(self) -> None:
         """Mantém fragmento (hash) da URL."""
@@ -285,8 +276,7 @@ class TestInterpretadorHTML:
     def test_icone_data_uri_nao_base64(self) -> None:
         """Testa interpretação de ícone em data URI sem base64."""
         self._assert_icone(
-            '<DL><p><DT><A HREF="https://ex.com/a" '
-            'ICON="data:image/svg+xml,<svg/>">A</A></DL><p>',
+            '<DL><p><DT><A HREF="https://ex.com/a" ICON="data:image/svg+xml,<svg/>">A</A></DL><p>',
             "image/svg+xml",
             b"<svg/>",
         )

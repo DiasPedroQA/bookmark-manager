@@ -50,8 +50,7 @@ class RepositorioFavoritosEmMemoria(PortaRepositorioFavoritos):
             (
                 f
                 for f in self._itens.values()
-                if (ignorar_id is None or f.id_favorito != ignorar_id)
-                and f.url_canonica == url_canonica
+                if (ignorar_id is None or f.id_favorito != ignorar_id) and f.url_canonica == url_canonica
             ),
             None,
         )

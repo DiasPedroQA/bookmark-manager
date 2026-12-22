@@ -75,7 +75,8 @@ def registrar_pagina_explorador(caso_uso: ListarDiretorios) -> None:
         def carregar_diretorio() -> None:
             """Carrega o diretório e atualiza a tabela."""
             listagem: ResultadoListagemDiretorio = caso_uso.listar_diretorio(
-                caminho_relativo=campo_caminho.value or ".")
+                caminho_relativo=campo_caminho.value or "."
+            )
             tabela.rows = [
                 {
                     "nome": entrada.nome,
@@ -297,9 +298,7 @@ def registrar_pagina_detalhe_favorito(
 
         def salvar() -> None:
             etiquetas_texto: str = campo_etiquetas.value or ""
-            etiquetas: tuple[str, ...] = tuple(
-                t.strip() for t in etiquetas_texto.split(",") if t.strip()
-            )
+            etiquetas: tuple[str, ...] = tuple(t.strip() for t in etiquetas_texto.split(",") if t.strip())
             pasta_texto: str = campo_pasta.value or ""
             caminho: tuple[str, ...] = tuple(p for p in pasta_texto.split("/") if p)
             try:

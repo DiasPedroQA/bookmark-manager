@@ -91,9 +91,7 @@ class ImportarFavoritos:
         tamanho_maximo_upload: int,
     ) -> ResultadoImportacao:
         """Valida, parseia e persiste os favoritos do HTML Netscape."""
-        extensao: str = (
-            nome_arquivo.rsplit(".", maxsplit=1)[-1].lower() if "." in nome_arquivo else ""
-        )
+        extensao: str = nome_arquivo.rsplit(".", maxsplit=1)[-1].lower() if "." in nome_arquivo else ""
         if extensao not in EXTENSOES_HTML:
             raise ArquivoFavoritoInvalido("O arquivo precisa ter extensão HTML ou HTM")
         if not conteudo:

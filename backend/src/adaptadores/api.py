@@ -72,9 +72,7 @@ class ResultadoListagemDiretorioSchema(BaseModel):
     total: int
 
     @classmethod
-    def a_partir_de_resultado(
-        cls, resultado: ResultadoListagemDiretorio
-    ) -> ResultadoListagemDiretorioSchema:
+    def a_partir_de_resultado(cls, resultado: ResultadoListagemDiretorio) -> ResultadoListagemDiretorioSchema:
         """Cria uma instância do schema a partir do resultado puro."""
         return cls(
             caminho_pasta=resultado.caminho_pasta,
@@ -490,6 +488,4 @@ def registrar_tratadores_erros(aplicacao: FastAPI) -> None:
             },
         )
 
-    aplicacao.add_exception_handler(
-        exc_class_or_status_code=UrlJaExiste, handler=tratar_url_ja_existe
-    )
+    aplicacao.add_exception_handler(exc_class_or_status_code=UrlJaExiste, handler=tratar_url_ja_existe)

@@ -49,9 +49,7 @@ def obter_dependencias(
     raiz.preparar()
     sistema_arquivos = AdaptadorSistemaArquivosPathlib(raiz_sistema_arquivos=raiz)
 
-    repositorio = AdaptadorRepositorioFavoritosSQLite(
-        caminho=configuracoes_resolvidas.caminho_banco_favoritos
-    )
+    repositorio = AdaptadorRepositorioFavoritosSQLite(caminho=configuracoes_resolvidas.caminho_banco_favoritos)
     repositorio.preparar()
 
     return DependenciasAplicacao(

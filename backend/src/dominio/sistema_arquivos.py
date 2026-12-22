@@ -53,16 +53,10 @@ class CaminhoRelativo:
             raise CaminhoInvalido("use '/' como separador")
         if self.caminho_bruto.startswith("/"):
             raise CaminhoInvalido("caminho deve ser relativo")
-        if (
-            len(self.caminho_bruto) >= 2
-            and self.caminho_bruto[1] == ":"
-            and self.caminho_bruto[0].isalpha()
-        ):
+        if len(self.caminho_bruto) >= 2 and self.caminho_bruto[1] == ":" and self.caminho_bruto[0].isalpha():
             raise CaminhoInvalido("caminho deve ser relativo")
 
-        segmentos: list[str] = [
-            segmento for segmento in self.caminho_bruto.split("/") if segmento not in ("", ".")
-        ]
+        segmentos: list[str] = [segmento for segmento in self.caminho_bruto.split("/") if segmento not in ("", ".")]
         if ".." in segmentos:
             raise TentativaDeSairDaRaiz("caminho tenta sair da raiz")
 
@@ -89,9 +83,7 @@ class CaminhoRelativo:
 
         raiz_canonica: str = "/" + raiz.lstrip("/") if raiz.startswith("/") else raiz
         raiz_canonica = raiz_canonica.rstrip("/") or "/"
-        resultado: str = (
-            raiz_canonica if self.eh_raiz else f"{raiz_canonica.rstrip('/')}/{self.caminho_bruto}"
-        )
+        resultado: str = raiz_canonica if self.eh_raiz else f"{raiz_canonica.rstrip('/')}/{self.caminho_bruto}"
 
         pilha: list[str] = []
         for segmento in resultado.split("/"):

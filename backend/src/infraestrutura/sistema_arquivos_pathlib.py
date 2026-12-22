@@ -20,6 +20,7 @@ from src.dominio.sistema_arquivos import (
 
 _SUFIXOS_IGNORADOS = (".db", ".db-journal", ".db-wal", ".db-shm")
 
+
 class RaizSistemaArquivos:
     """Raiz absoluta preparada para uso pelo adapter."""
 
@@ -48,9 +49,7 @@ class AdaptadorSistemaArquivosPathlib(PortaSistemaArquivos):
 
     def listar_diretorio(self, caminho_pasta: CaminhoRelativo) -> Diretorio:
         """Lista entradas visíveis dentro da raiz."""
-        caminho_absoluto: str = caminho_pasta.resolver_dentro_da_raiz(
-            raiz=self._raiz_sistema_arquivos.raiz
-        )
+        caminho_absoluto: str = caminho_pasta.resolver_dentro_da_raiz(raiz=self._raiz_sistema_arquivos.raiz)
         caminho_real: str = os.path.realpath(caminho_absoluto)
         self._rejeitar_escape(caminho_real)
 
@@ -60,18 +59,13 @@ class AdaptadorSistemaArquivosPathlib(PortaSistemaArquivos):
         except FileNotFoundError as erro:
             raise CaminhoInexistente(f"{caminho_pasta.caminho_bruto} não existe") from erro
         except NotADirectoryError as erro:
-            raise CaminhoEsperadoDiretorio(
-                f"{caminho_pasta.caminho_bruto} não é diretório"
-            ) from erro
+            raise CaminhoEsperadoDiretorio(f"{caminho_pasta.caminho_bruto} não é diretório") from erro
         except PermissionError as erro:
             raise AcessoNegado(f"Sem acesso a {caminho_pasta.caminho_bruto}") from erro
 
         resultado: list[EntradaArquivo] = []
         for entrada in entradas_materializadas:
-            if any(
-                entrada.name.endswith(sufixo)
-                for sufixo in _SUFIXOS_IGNORADOS
-            ):
+            if any(entrada.name.endswith(sufixo) for sufixo in _SUFIXOS_IGNORADOS):
                 continue
             try:
                 eh_link_simbolico: bool = entrada.is_symlink()
@@ -80,13 +74,9 @@ class AdaptadorSistemaArquivosPathlib(PortaSistemaArquivos):
                     continue
                 metadados: os.stat_result = entrada.stat(follow_symlinks=True)
                 caminho_relativo: Path = (
-                    Path(entrada.path)
-                    .absolute()
-                    .relative_to(Path(self._raiz_sistema_arquivos.raiz))
+                    Path(entrada.path).absolute().relative_to(Path(self._raiz_sistema_arquivos.raiz))
                 )
-                caminho_relativo_dominio = CaminhoRelativo(
-                    caminho_bruto=caminho_relativo.as_posix()
-                )
+                caminho_relativo_dominio = CaminhoRelativo(caminho_bruto=caminho_relativo.as_posix())
             except (FileNotFoundError, PermissionError, ValueError):
                 continue
 

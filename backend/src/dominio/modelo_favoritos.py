@@ -54,9 +54,7 @@ def _canonicalizar_url(url: str) -> str | None:
     if path == "/":
         path = ""
     query_pares: list[tuple[str, str]] = [
-        (k, v)
-        for (k, v) in parse_qsl(partes.query, keep_blank_values=True)
-        if not _eh_parametro_rastreamento(k)
+        (k, v) for (k, v) in parse_qsl(partes.query, keep_blank_values=True) if not _eh_parametro_rastreamento(k)
     ]
     query_pares.sort(key=lambda par: (par[0], par[1]))
     query: str = urlencode(query_pares, doseq=True)
@@ -296,9 +294,7 @@ class InterpretadorFavoritosHTML(HTMLParser):
         elif tag == "a" and self._texto_link is not None and self._atributos_link is not None:
             if url := self._atributos_link.get("href"):
                 etiquetas_brutas: str = self._atributos_link.get("tags") or ""
-                etiquetas: tuple[str, ...] = tuple(
-                    t.strip() for t in etiquetas_brutas.split(",") if t.strip()
-                )
+                etiquetas: tuple[str, ...] = tuple(t.strip() for t in etiquetas_brutas.split(",") if t.strip())
                 self.favoritos.append(
                     Favorito(
                         titulo="".join(self._texto_link).strip(),

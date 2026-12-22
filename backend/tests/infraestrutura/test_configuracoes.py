@@ -74,8 +74,7 @@ class TestCors:
 
     def test_lista_via_init(self) -> None:
         """Também aceita lista via kwargs do construtor."""
-        c: ConfiguracoesAplicacao = ConfiguracoesAplicacao.model_validate(
-            {"origens_cors": ["https://c.com"]})
+        c: ConfiguracoesAplicacao = ConfiguracoesAplicacao.model_validate({"origens_cors": ["https://c.com"]})
         assert c.origens_cors == ["https://c.com"]
 
 

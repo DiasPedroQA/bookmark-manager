@@ -133,9 +133,7 @@ class AdaptadorRepositorioFavoritosSQLite(PortaRepositorioFavoritos):
     def obter(self, id_favorito: int) -> Favorito | None:
         """Obtém um favorito pelo id (id_favorito), ou None se não existir."""
         with self._conexao() as con:
-            linha = con.execute(
-                "SELECT * FROM favoritos WHERE id_favorito = ?", (id_favorito,)
-            ).fetchone()
+            linha = con.execute("SELECT * FROM favoritos WHERE id_favorito = ?", (id_favorito,)).fetchone()
         return None if linha is None else self._linha_para_favorito(linha)
 
     def obter_por_url_canonica(
@@ -204,26 +202,20 @@ class AdaptadorRepositorioFavoritosSQLite(PortaRepositorioFavoritos):
     def remover(self, id_favorito: int) -> bool:
         """Remove um favorito pelo id; retorna True se removido, False se não encontrado."""
         with self._conexao() as con:
-            cur: sqlite3.Cursor = con.execute(
-                "DELETE FROM favoritos WHERE id_favorito = ?", (id_favorito,)
-            )
+            cur: sqlite3.Cursor = con.execute("DELETE FROM favoritos WHERE id_favorito = ?", (id_favorito,))
             afetadas: int = cur.rowcount
         return afetadas > 0
 
     # ------------------------------------------------------------------ #
     # Montagem de SQL
     # ------------------------------------------------------------------ #
-    def _montar_consulta(
-        self, filtros: FiltrosFavorito, *, contar: bool
-    ) -> tuple[str, list[object]]:
+    def _montar_consulta(self, filtros: FiltrosFavorito, *, contar: bool) -> tuple[str, list[object]]:
         clausulas: list[str] = []
         params: list[object] = []
 
         if filtros.texto:
             termo: str = f"%{filtros.texto}%"
-            clausulas.append(
-                "(titulo LIKE ? OR url LIKE ? OR etiquetas LIKE ? OR caminho_da_pasta LIKE ?)"
-            )
+            clausulas.append("(titulo LIKE ? OR url LIKE ? OR etiquetas LIKE ? OR caminho_da_pasta LIKE ?)")
             params.extend([termo, termo, termo, termo])
 
         if filtros.tag:
