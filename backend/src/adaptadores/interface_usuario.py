@@ -3,11 +3,12 @@
 from nicegui import ui
 from nicegui.elements.column import Column
 from nicegui.elements.input import Input
+from nicegui.elements.select import Select
 from nicegui.elements.table import Table
 from nicegui.elements.upload import Upload
 from nicegui.events import UploadEventArguments
 
-from src.aplicacao.listar_diretorios import ListarDiretorios
+from src.aplicacao.listar_diretorios import ListarDiretorios, ResultadoListagemDiretorio
 from src.aplicacao.operacoes_favoritos import (
     ArquivoFavoritoInvalido,
     ArquivoFavoritoMuitoGrande,
@@ -47,10 +48,10 @@ def renderizar_cabecalho(titulo: str) -> None:
 def registrar_pagina_explorador(caso_uso: ListarDiretorios) -> None:
     """Registra a página de explorador de arquivos."""
 
-    @ui.page("/explorer")
+    @ui.page(path="/explorer")
     def pagina_explorador() -> None:
         """Renderiza a página de explorador de arquivos."""
-        renderizar_cabecalho("Explorador de arquivos")
+        renderizar_cabecalho(titulo="Explorador de arquivos")
         campo_caminho: Input = ui.input(label="Diretório", value=".")
         tabela: Table = ui.table(
             columns=[
@@ -73,7 +74,8 @@ def registrar_pagina_explorador(caso_uso: ListarDiretorios) -> None:
 
         def carregar_diretorio() -> None:
             """Carrega o diretório e atualiza a tabela."""
-            listagem = caso_uso.listar_diretorio(campo_caminho.value or ".")
+            listagem: ResultadoListagemDiretorio = caso_uso.listar_diretorio(
+                caminho_relativo=campo_caminho.value or ".")
             tabela.rows = [
                 {
                     "nome": entrada.nome,
@@ -97,9 +99,9 @@ def registrar_pagina_importacao(
 ) -> None:
     """Registra a página de importação de favoritos."""
 
-    @ui.page("/favoritos/import")
+    @ui.page(path="/favoritos/import")
     def pagina_importacao() -> None:
-        renderizar_cabecalho("Importar favoritos")
+        renderizar_cabecalho(titulo="Importar favoritos")
         resultado: Column = ui.column()
 
         async def tratar_upload(
@@ -145,12 +147,12 @@ def registrar_pagina_lista_favoritos(
 ) -> None:
     """Registra a página de listagem de favoritos."""
 
-    @ui.page("/favoritos")
+    @ui.page(path="/favoritos")
     def pagina_lista() -> None:
-        renderizar_cabecalho("Favoritos")
+        renderizar_cabecalho(titulo="Favoritos")
 
         campo_busca: Input = ui.input(label="Buscar").classes("w-96")
-        dropdown_ordenacao = ui.select(
+        dropdown_ordenacao: Select = ui.select(
             options=_OPCOES_ORDENACAO,
             value="data_desc",
             label="Ordenar",
@@ -255,18 +257,18 @@ def registrar_pagina_detalhe_favorito(
 ) -> None:
     """Registra a página de detalhe/edição de favorito."""
 
-    @ui.page("/favoritos/{id_favorito}")
+    @ui.page(path="/favoritos/{id_favorito}")
     def pagina_detalhe(id_favorito: str) -> None:
         try:
             id_int = int(id_favorito)
         except ValueError:
-            renderizar_cabecalho("Favorito")
+            renderizar_cabecalho(titulo="Favorito")
             ui.label("ID inválido").classes("text-negative")
             return
 
-        favorito: Favorito | None = obter.obter(id_int)
+        favorito: Favorito | None = obter.obter(id_favorito=id_int)
         if favorito is None:
-            renderizar_cabecalho("Favorito")
+            renderizar_cabecalho(titulo="Favorito")
             ui.label(f"Favorito #{id_int} não encontrado").classes("text-negative")
             ui.button(
                 "Voltar",
@@ -274,7 +276,7 @@ def registrar_pagina_detalhe_favorito(
             )
             return
 
-        renderizar_cabecalho(f"Favorito #{id_int}")
+        renderizar_cabecalho(titulo=f"Favorito #{id_int}")
 
         campo_titulo: Input = ui.input(label="Título", value=favorito.titulo).classes("w-full")
         campo_url: Input = ui.input(label="URL", value=favorito.url).classes("w-full")
@@ -325,7 +327,7 @@ def registrar_pagina_detalhe_favorito(
                 with ui.row():
 
                     def confirmar() -> None:
-                        remover.remover(id_int)
+                        remover.remover(id_favorito=id_int)
                         dialogo.close()
                         ui.navigate.to("/favoritos")
 

@@ -74,7 +74,8 @@ class TestCors:
 
     def test_lista_via_init(self) -> None:
         """Também aceita lista via kwargs do construtor."""
-        c = ConfiguracoesAplicacao(["https://c.com"])
+        c: ConfiguracoesAplicacao = ConfiguracoesAplicacao.model_validate(
+            {"origens_cors": ["https://c.com"]})
         assert c.origens_cors == ["https://c.com"]
 
 
@@ -90,5 +91,6 @@ class TestCache:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """Após ``cache_clear``, env vars novas são lidas."""
+        obter_configuracoes.cache_clear()
         monkeypatch.setenv("UI_ENABLED", "true")
         assert obter_configuracoes().interface_usuario_ativada is True

@@ -41,39 +41,39 @@ class TestCaminhoRelativoValidacao:
 
     def test_rejeita_vazio(self) -> None:
         """String vazia levanta ``CaminhoInvalido``."""
-        with pytest.raises(CaminhoInvalido):
+        with pytest.raises(expected_exception=CaminhoInvalido):
             CaminhoRelativo(caminho_bruto="")
 
     def test_rejeita_byte_nulo(self) -> None:
         """Byte nulo no caminho levanta ``CaminhoInvalido``."""
-        with pytest.raises(CaminhoInvalido):
+        with pytest.raises(expected_exception=CaminhoInvalido):
             CaminhoRelativo(caminho_bruto="a\x00b")
 
     def test_rejeita_backslash(self) -> None:
         """Backslash levanta ``CaminhoInvalido`` (só ``/`` é aceito)."""
-        with pytest.raises(CaminhoInvalido):
+        with pytest.raises(expected_exception=CaminhoInvalido):
             CaminhoRelativo(caminho_bruto="a\\b")
 
     def test_rejeita_caminho_absoluto_unix(self) -> None:
         """Caminho começando com ``/`` levanta ``CaminhoInvalido``."""
-        with pytest.raises(CaminhoInvalido):
+        with pytest.raises(expected_exception=CaminhoInvalido):
             CaminhoRelativo(caminho_bruto="/etc/passwd")
 
     def test_rejeita_caminho_windows(self) -> None:
         """Caminho com drive Windows levanta ``CaminhoInvalido``."""
-        with pytest.raises(CaminhoInvalido):
+        with pytest.raises(expected_exception=CaminhoInvalido):
             CaminhoRelativo(caminho_bruto="C:/Users/x")
 
     def test_rejeita_dois_pontos_em_qualquer_posicao(self) -> None:
         """``..`` em qualquer posição levanta ``TentativaDeSairDaRaiz``."""
-        with pytest.raises(TentativaDeSairDaRaiz):
+        with pytest.raises(expected_exception=TentativaDeSairDaRaiz):
             CaminhoRelativo(caminho_bruto="../fora")
-        with pytest.raises(TentativaDeSairDaRaiz):
+        with pytest.raises(expected_exception=TentativaDeSairDaRaiz):
             CaminhoRelativo(caminho_bruto="a/../b")
 
     def test_rejeita_nao_texto(self) -> None:
         """Argumento não textual levanta ``CaminhoInvalido``."""
-        with pytest.raises(CaminhoInvalido):
+        with pytest.raises(expected_exception=CaminhoInvalido):
             CaminhoRelativo(caminho_bruto=123)  # type: ignore[arg-type]
 
 
@@ -101,32 +101,32 @@ class TestResolverDentroDaRaiz:
     def test_raiz_absoluta_com_ponto(self) -> None:
         """Raiz absoluta + ``.`` devolve a própria raiz."""
         c = CaminhoRelativo(caminho_bruto=".")
-        assert c.resolver_dentro_da_raiz("/data") == "/data"
+        assert c.resolver_dentro_da_raiz(raiz="/data") == "/data"
 
     def test_raiz_absoluta_com_subpasta(self) -> None:
         """Raiz absoluta + subpasta concatena corretamente."""
         c = CaminhoRelativo(caminho_bruto="a/b")
-        assert c.resolver_dentro_da_raiz("/data") == "/data/a/b"
+        assert c.resolver_dentro_da_raiz(raiz="/data") == "/data/a/b"
 
     def test_raiz_relativa(self) -> None:
         """Raiz relativa mantém o caminho relativo."""
         c = CaminhoRelativo(caminho_bruto="a/b")
-        assert c.resolver_dentro_da_raiz("data") == "data/a/b"
+        assert c.resolver_dentro_da_raiz(raiz="data") == "data/a/b"
 
     def test_raiz_barra(self) -> None:
         """Raiz ``/`` gera caminho absoluto correto."""
         c = CaminhoRelativo(caminho_bruto="a/b")
-        assert c.resolver_dentro_da_raiz("/") == "/a/b"
+        assert c.resolver_dentro_da_raiz(raiz="/") == "/a/b"
 
     def test_raiz_com_barra_final(self) -> None:
         """Raiz com barra final não duplica a barra."""
         c = CaminhoRelativo(caminho_bruto="a")
-        assert c.resolver_dentro_da_raiz("/data/") == "/data/a"
+        assert c.resolver_dentro_da_raiz(raiz="/data/") == "/data/a"
 
     def test_raiz_vazia_rejeitada(self) -> None:
         """Raiz vazia levanta ``CaminhoInvalido``."""
-        with pytest.raises(CaminhoInvalido):
-            CaminhoRelativo(caminho_bruto="a").resolver_dentro_da_raiz("")
+        with pytest.raises(expected_exception=CaminhoInvalido):
+            CaminhoRelativo(caminho_bruto="a").resolver_dentro_da_raiz(raiz="")
 
 
 class TestEntradaArquivo:
@@ -135,7 +135,7 @@ class TestEntradaArquivo:
     @staticmethod
     def _dt() -> datetime:
         """Datetime fixo em UTC para reuso nos testes."""
-        return datetime(2026, 1, 1, tzinfo=UTC)
+        return datetime(year=2026, month=1, day=1, tzinfo=UTC)
 
     def test_valida(self) -> None:
         """Entrada com todos os campos válidos instancia sem erro."""
@@ -150,7 +150,7 @@ class TestEntradaArquivo:
 
     def test_rejeita_nome_vazio(self) -> None:
         """``nome`` vazio levanta ``CaminhoInvalido``."""
-        with pytest.raises(CaminhoInvalido):
+        with pytest.raises(expected_exception=CaminhoInvalido):
             EntradaArquivo(
                 nome="",
                 caminho_arquivo=CaminhoRelativo(caminho_bruto="a"),
@@ -161,7 +161,7 @@ class TestEntradaArquivo:
 
     def test_rejeita_tamanho_negativo(self) -> None:
         """``tamanho_bytes`` negativo levanta ``CaminhoInvalido``."""
-        with pytest.raises(CaminhoInvalido):
+        with pytest.raises(expected_exception=CaminhoInvalido):
             EntradaArquivo(
                 nome="a",
                 caminho_arquivo=CaminhoRelativo(caminho_bruto="a"),
@@ -172,13 +172,13 @@ class TestEntradaArquivo:
 
     def test_rejeita_data_sem_timezone(self) -> None:
         """``data_modificacao`` naive levanta ``CaminhoInvalido``."""
-        with pytest.raises(CaminhoInvalido):
+        with pytest.raises(expected_exception=CaminhoInvalido):
             EntradaArquivo(
                 nome="a",
                 caminho_arquivo=CaminhoRelativo(caminho_bruto="a"),
                 tamanho_bytes=0,
                 eh_link_simbolico=False,
-                data_modificacao=datetime(2026, 1, 1),
+                data_modificacao=datetime(year=2026, month=1, day=1),
             )
 
 
@@ -199,4 +199,4 @@ class TestDiretorio:
             caminho_pasta=CaminhoRelativo(caminho_bruto="."),
             itens_filhos=(),
         )
-        assert d.itens_filhos == ()
+        assert not d.itens_filhos

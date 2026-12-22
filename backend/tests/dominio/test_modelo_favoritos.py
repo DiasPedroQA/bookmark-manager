@@ -170,26 +170,26 @@ class TestMesclarFavoritos:
         """``data_adicao`` resultante é a mais antiga das duas."""
         e: Favorito = Favorito(titulo="e", url="https://ex.com/a", data_adicao="1700000000")
         n: Favorito = Favorito(titulo="n", url="https://ex.com/a", data_adicao="1600000000")
-        assert mesclar_favoritos(e, n).data_adicao == "1600000000"
+        assert mesclar_favoritos(existente=e, novo=n).data_adicao == "1600000000"
 
     def test_data_adicao_um_none(self) -> None:
         """Se só uma das pontas tem ``data_adicao``, prevalece a não nula."""
         e: Favorito = Favorito(titulo="e", url="https://ex.com/a", data_adicao="1700000000")
         n: Favorito = Favorito(titulo="n", url="https://ex.com/a")
-        assert mesclar_favoritos(e, n).data_adicao == "1700000000"
-        assert mesclar_favoritos(n, e).data_adicao == "1700000000"
+        assert mesclar_favoritos(existente=e, novo=n).data_adicao == "1700000000"
+        assert mesclar_favoritos(existente=n, novo=e).data_adicao == "1700000000"
 
     def test_modificado_em_mais_recente(self) -> None:
         """``modificado_em`` resultante é o mais recente das duas."""
         e: Favorito = Favorito(titulo="e", url="https://ex.com/a", modificado_em="1600000000")
         n: Favorito = Favorito(titulo="n", url="https://ex.com/a", modificado_em="1700000000")
-        assert mesclar_favoritos(e, n).modificado_em == "1700000000"
+        assert mesclar_favoritos(existente=e, novo=n).modificado_em == "1700000000"
 
     def test_etiquetas_uniao_ordenada(self) -> None:
         """``etiquetas`` resultantes são a união ordenada das duas."""
         e: Favorito = Favorito(titulo="e", url="https://ex.com/a", etiquetas=("b", "a"))
         n: Favorito = Favorito(titulo="n", url="https://ex.com/a", etiquetas=("c", "a"))
-        assert mesclar_favoritos(e, n).etiquetas == ("a", "b", "c")
+        assert mesclar_favoritos(existente=e, novo=n).etiquetas == ("a", "b", "c")
 
     def test_icone_do_existente_prevalece(self) -> None:
         """Quando ambos têm ícone, o do existente prevalece."""
@@ -197,14 +197,14 @@ class TestMesclarFavoritos:
         icone_n: Icone = Icone(mime="image/png", dados=b"N")
         e: Favorito = Favorito(titulo="e", url="https://ex.com/a", icone=icone_e)
         n: Favorito = Favorito(titulo="n", url="https://ex.com/a", icone=icone_n)
-        assert mesclar_favoritos(e, n).icone is icone_e
+        assert mesclar_favoritos(existente=e, novo=n).icone is icone_e
 
     def test_icone_herda_do_novo_quando_existente_sem(self) -> None:
         """Se o existente não tem ícone, herda o do novo."""
         icone_n: Icone = Icone(mime="image/png", dados=b"N")
         e: Favorito = Favorito(titulo="e", url="https://ex.com/a")
         n: Favorito = Favorito(titulo="n", url="https://ex.com/a", icone=icone_n)
-        assert mesclar_favoritos(e, n).icone is icone_n
+        assert mesclar_favoritos(existente=e, novo=n).icone is icone_n
 
 
 class TestInterpretadorHTML:
@@ -276,7 +276,7 @@ class TestInterpretadorHTML:
 
     def test_icone_data_uri_base64(self) -> None:
         """Testa interpretação de ícone em data URI com base64."""
-        self._extracted_from_test_icone_data_uri_nao_base64_3(
+        self._assert_icone(
             '<DL><p><DT><A HREF="https://ex.com/a" ICON="data:image/png;base64,UE5H">A</A></DL><p>',
             "image/png",
             b"PNG",
@@ -284,16 +284,16 @@ class TestInterpretadorHTML:
 
     def test_icone_data_uri_nao_base64(self) -> None:
         """Testa interpretação de ícone em data URI sem base64."""
-        self._extracted_from_test_icone_data_uri_nao_base64_3(
-            '<DL><p><DT><A HREF="https://ex.com/a" ICON="data:image/svg+xml,<svg/>">A</A></DL><p>',
+        self._assert_icone(
+            '<DL><p><DT><A HREF="https://ex.com/a" '
+            'ICON="data:image/svg+xml,<svg/>">A</A></DL><p>',
             "image/svg+xml",
             b"<svg/>",
         )
 
-    # TODO Rename this here and in `test_icone_data_uri_base64` and `test_icone_data_uri_nao_base64`
-    def _extracted_from_test_icone_data_uri_nao_base64_3(self, arg0, arg1, arg2) -> None:
+    def _assert_icone(self, arg0: str, arg1: str, arg2: bytes) -> None:
         """Extrai ``Icone`` do primeiro favorito e compara mime/dados esperados."""
-        html = arg0
+        html: str = arg0
         favs: list[Favorito] = interpretar_favoritos_html(conteudo_html=html)
         icone: Icone | None = favs[0].icone
         assert icone is not None

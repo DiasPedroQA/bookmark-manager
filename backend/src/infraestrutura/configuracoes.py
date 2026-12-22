@@ -50,7 +50,8 @@ class ConfiguracoesAplicacao(BaseSettings):
         case_sensitive=False,
         env_file_encoding="utf-8",
         extra="ignore",
-        populate_by_name=True,
+        validate_by_name=True,
+        validate_by_alias=True,
     )
 
     raiz_sistema_arquivos: Path = Field(

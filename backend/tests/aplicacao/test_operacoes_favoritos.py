@@ -20,6 +20,7 @@ from src.aplicacao.operacoes_favoritos import (
     ObterFavorito,
     RemoverFavorito,
     ResultadoImportacao,
+    ResultadoListagemFavoritos,
     UrlJaExiste,
 )
 from src.dominio.modelo_favoritos import (
@@ -89,7 +90,7 @@ class TestImportarFavoritos:
                 tamanho_maximo_upload=_LIMITE,
             )
 
-    @pytest.mark.parametrize("nome", ["f.html", "f.htm", "F.HTML", "f.Htm"])
+    @pytest.mark.parametrize(argnames="nome", argvalues=["f.html", "f.htm", "F.HTML", "f.Htm"])
     def test_aceita_html_e_htm_case_insensitive(
         self,
         repo_em_memoria: RepositorioFavoritosEmMemoria,
@@ -115,7 +116,7 @@ class TestImportarFavoritos:
         )
         assert r.novos == 2
         assert r.mesclados == 0
-        assert len(repo_em_memoria.listar(FiltrosFavorito())) == 2
+        assert len(repo_em_memoria.listar(filtros=FiltrosFavorito())) == 2
 
     def test_dedup_dentro_do_mesmo_arquivo(self, repo_em_memoria: RepositorioFavoritosEmMemoria) -> None:
         """Duas URLs iguais no mesmo arquivo contam como 1 novo + 1 mesclado."""
@@ -129,7 +130,7 @@ class TestImportarFavoritos:
         )
         assert r.novos == 1
         assert r.mesclados == 1
-        assert len(repo_em_memoria.listar(FiltrosFavorito())) == 1
+        assert len(repo_em_memoria.listar(filtros=FiltrosFavorito())) == 1
         # comportamento atual: resultado.favoritos tem 1 entrada por bookmark
         # do arquivo (original + mesclado), não deduplicado por id
         assert len(r.favoritos) == 2
@@ -137,7 +138,7 @@ class TestImportarFavoritos:
     def test_dedup_contra_existente_no_repo(self, repo_em_memoria: RepositorioFavoritosEmMemoria) -> None:
         """URL já persistida é mesclada mantendo título do existente e data mais antiga."""
         repo_em_memoria.salvar(
-            Favorito(
+            favorito=Favorito(
                 titulo="Old",
                 url="https://ex.com/a",
                 data_adicao="1700000000",
@@ -151,8 +152,8 @@ class TestImportarFavoritos:
         )
         assert r.novos == 0
         assert r.mesclados == 1
-        assert len(repo_em_memoria.listar(FiltrosFavorito())) == 1
-        salvo: Favorito = repo_em_memoria.listar(FiltrosFavorito())[0]
+        assert len(repo_em_memoria.listar(filtros=FiltrosFavorito())) == 1
+        salvo: Favorito = repo_em_memoria.listar(filtros=FiltrosFavorito())[0]
         assert salvo.titulo == "Old"
         assert salvo.data_adicao == "1600000000"
         assert salvo.etiquetas == ("new", "old")
@@ -169,7 +170,7 @@ class TestImportarFavoritos:
         )
         assert r.novos == 2
         assert r.mesclados == 0
-        assert len(repo_em_memoria.listar(FiltrosFavorito())) == 2
+        assert len(repo_em_memoria.listar(filtros=FiltrosFavorito())) == 2
 
     def test_preserva_metadados(self, repo_em_memoria: RepositorioFavoritosEmMemoria) -> None:
         """ADD_DATE, LAST_MODIFIED, TAGS e ICON base64 são preservados."""
@@ -185,7 +186,7 @@ class TestImportarFavoritos:
             conteudo=html,
             tamanho_maximo_upload=_LIMITE,
         )
-        salvo: Favorito = repo_em_memoria.listar(FiltrosFavorito())[0]
+        salvo: Favorito = repo_em_memoria.listar(filtros=FiltrosFavorito())[0]
         assert salvo.data_adicao == "1700000000"
         assert salvo.modificado_em == "1700000001"
         assert salvo.etiquetas == ("um", "dois")
@@ -200,17 +201,17 @@ class TestListarFavoritos:
 
     def test_delega_para_repo(self, repo_em_memoria: RepositorioFavoritosEmMemoria) -> None:
         """Listagem sem filtros devolve todos os favoritos do repositório."""
-        repo_em_memoria.salvar(Favorito(titulo="A", url="https://ex.com/a"))
-        repo_em_memoria.salvar(Favorito(titulo="B", url="https://ex.com/b"))
-        r = ListarFavoritos(repo_em_memoria).listar(FiltrosFavorito())
+        repo_em_memoria.salvar(favorito=Favorito(titulo="A", url="https://ex.com/a"))
+        repo_em_memoria.salvar(favorito=Favorito(titulo="B", url="https://ex.com/b"))
+        r: ResultadoListagemFavoritos = ListarFavoritos(repo=repo_em_memoria).listar(filtros=FiltrosFavorito())
         assert r.total == 2
         assert len(r.itens) == 2
 
     def test_total_independe_do_limite(self, repo_em_memoria: RepositorioFavoritosEmMemoria) -> None:
         """``total`` reflete o universo filtrado, mesmo com paginação aplicada."""
         for i in range(5):
-            repo_em_memoria.salvar(Favorito(titulo=f"f{i}", url=f"https://ex.com/{i}"))
-        r = ListarFavoritos(repo_em_memoria).listar(FiltrosFavorito(limite=2))
+            repo_em_memoria.salvar(favorito=Favorito(titulo=f"f{i}", url=f"https://ex.com/{i}"))
+        r: ResultadoListagemFavoritos = ListarFavoritos(repo=repo_em_memoria).listar(filtros=FiltrosFavorito(limite=2))
         assert len(r.itens) == 2
         assert r.total == 5
 
@@ -220,12 +221,12 @@ class TestObterFavorito:
 
     def test_retorna_favorito(self, repo_em_memoria: RepositorioFavoritosEmMemoria) -> None:
         """Id existente devolve o favorito correspondente."""
-        salvo = repo_em_memoria.salvar(Favorito(titulo="A", url="https://ex.com/a"))
+        salvo: Favorito = repo_em_memoria.salvar(favorito=Favorito(titulo="A", url="https://ex.com/a"))
         assert ObterFavorito(repo_em_memoria).obter(id_favorito=salvo.id_favorito) == salvo
 
     def test_retorna_none(self, repo_em_memoria: RepositorioFavoritosEmMemoria) -> None:
         """Id inexistente devolve ``None``."""
-        assert ObterFavorito(repo_em_memoria).obter(999) is None
+        assert ObterFavorito(repo=repo_em_memoria).obter(id_favorito=999) is None
 
 
 class TestAtualizarFavorito:
@@ -233,36 +234,36 @@ class TestAtualizarFavorito:
 
     def test_atualiza_campos_parciais(self, repo_em_memoria: RepositorioFavoritosEmMemoria) -> None:
         """Só os campos informados são alterados."""
-        salvo = repo_em_memoria.salvar(Favorito(titulo="A", url="https://ex.com/a"))
-        novo = AtualizarFavorito(repo_em_memoria).atualizar(salvo.id_favorito, titulo="B")
+        salvo: Favorito = repo_em_memoria.salvar(favorito=Favorito(titulo="A", url="https://ex.com/a"))
+        novo: Favorito = AtualizarFavorito(repo=repo_em_memoria).atualizar(id_favorito=salvo.id_favorito, titulo="B")
         assert novo.titulo == "B"
         assert novo.url == "https://ex.com/a"
 
     def test_nao_encontrado(self, repo_em_memoria: RepositorioFavoritosEmMemoria) -> None:
         """Id inexistente levanta ``FavoritoNaoEncontrado``."""
-        with pytest.raises(FavoritoNaoEncontrado):
-            AtualizarFavorito(repo_em_memoria).atualizar(999, titulo="X")
+        with pytest.raises(expected_exception=FavoritoNaoEncontrado):
+            AtualizarFavorito(repo=repo_em_memoria).atualizar(id_favorito=999, titulo="X")
 
     def test_colisao_url(self, repo_em_memoria: RepositorioFavoritosEmMemoria) -> None:
         """Trocar para URL de outro favorito levanta ``UrlJaExiste`` com o id conflitante."""
-        a = repo_em_memoria.salvar(Favorito(titulo="A", url="https://ex.com/a"))
-        b = repo_em_memoria.salvar(Favorito(titulo="B", url="https://ex.com/b"))
-        with pytest.raises(UrlJaExiste) as exc:
-            AtualizarFavorito(repo_em_memoria).atualizar(b.id_favorito, url="https://ex.com/a")
+        a: Favorito = repo_em_memoria.salvar(favorito=Favorito(titulo="A", url="https://ex.com/a"))
+        b: Favorito = repo_em_memoria.salvar(favorito=Favorito(titulo="B", url="https://ex.com/b"))
+        with pytest.raises(expected_exception=UrlJaExiste) as exc:
+            AtualizarFavorito(repo=repo_em_memoria).atualizar(id_favorito=b.id_favorito, url="https://ex.com/a")
         assert exc.value.conflito_com_id == a.id_favorito
 
     def test_mesma_url_nao_colide(self, repo_em_memoria: RepositorioFavoritosEmMemoria) -> None:
         """Manter a própria URL não é tratado como colisão."""
-        salvo: Favorito = repo_em_memoria.salvar(Favorito(titulo="A", url="https://ex.com/a"))
-        novo: Favorito = AtualizarFavorito(repo_em_memoria).atualizar(
+        salvo: Favorito = repo_em_memoria.salvar(favorito=Favorito(titulo="A", url="https://ex.com/a"))
+        novo: Favorito = AtualizarFavorito(repo=repo_em_memoria).atualizar(
             id_favorito=salvo.id_favorito, url="https://ex.com/a", titulo="A2"
         )
         assert novo.titulo == "A2"
 
     def test_url_malformada_permitida(self, repo_em_memoria: RepositorioFavoritosEmMemoria) -> None:
         """URL não canonicalizável é aceita e resulta em ``url_canonica is None``."""
-        salvo: Favorito = repo_em_memoria.salvar(Favorito(titulo="A", url="https://ex.com/a"))
-        novo: Favorito = AtualizarFavorito(repo_em_memoria).atualizar(
+        salvo: Favorito = repo_em_memoria.salvar(favorito=Favorito(titulo="A", url="https://ex.com/a"))
+        novo: Favorito = AtualizarFavorito(repo=repo_em_memoria).atualizar(
             id_favorito=salvo.id_favorito, url="javascript:void(0)"
         )
         assert novo.url == "javascript:void(0)"
@@ -280,7 +281,7 @@ class TestRemoverFavorito:
 
     def test_remove_inexistente(self, repo_em_memoria: RepositorioFavoritosEmMemoria) -> None:
         """Remover id inexistente devolve ``False``."""
-        assert not RemoverFavorito(repo_em_memoria).remover(999)
+        assert not RemoverFavorito(repo=repo_em_memoria).remover(id_favorito=999)
 
 
 class TestExportarFavoritos:
@@ -296,7 +297,9 @@ class TestExportarFavoritos:
                 caminho_da_pasta=("P", "S"),
             )
         )
-        saida: str = ExportarFavoritos(repo_em_memoria).exportar(filtros=FiltrosFavorito(), formato_exportacao="json")
+        saida: str = ExportarFavoritos(repo=repo_em_memoria).exportar(
+            filtros=FiltrosFavorito(), formato_exportacao="json"
+        )
         assert json.loads(saida) == [
             {
                 "title": "A",
@@ -316,7 +319,9 @@ class TestExportarFavoritos:
                 caminho_da_pasta=("P", "S"),
             )
         )
-        saida: str = ExportarFavoritos(repo_em_memoria).exportar(filtros=FiltrosFavorito(), formato_exportacao="csv")
+        saida: str = ExportarFavoritos(repo=repo_em_memoria).exportar(
+            filtros=FiltrosFavorito(), formato_exportacao="csv"
+        )
         linhas: list[str] = saida.strip().split("\n")
         assert linhas[0] == "title,url,data_adicao,folder_path"
         assert linhas[1] == "A,https://ex.com/a,1700000000,P/S"
@@ -328,8 +333,10 @@ class TestExportarFavoritos:
         titulo: str,
     ) -> None:
         """Títulos que começam com ``=``, ``+``, ``-`` ou ``@`` ganham prefixo ``'``."""
-        repo_em_memoria.salvar(Favorito(titulo=titulo, url="https://ex.com/a"))
-        saida = ExportarFavoritos(repo_em_memoria).exportar(filtros=FiltrosFavorito(), formato_exportacao="csv")
+        repo_em_memoria.salvar(favorito=Favorito(titulo=titulo, url="https://ex.com/a"))
+        saida: str = ExportarFavoritos(repo=repo_em_memoria).exportar(
+            filtros=FiltrosFavorito(), formato_exportacao="csv"
+        )
         assert saida.strip().split("\n")[1].startswith(f"'{titulo},")
 
     def test_markdown(self, repo_em_memoria: RepositorioFavoritosEmMemoria) -> None:
@@ -341,7 +348,7 @@ class TestExportarFavoritos:
                 caminho_da_pasta=("P",),
             )
         )
-        saida: str = ExportarFavoritos(repo_em_memoria).exportar(
+        saida: str = ExportarFavoritos(repo=repo_em_memoria).exportar(
             filtros=FiltrosFavorito(), formato_exportacao="markdown"
         )
         assert "| A | `https://ex.com/a` | P |  |" in saida
@@ -354,7 +361,7 @@ class TestExportarFavoritos:
         )
         assert "| A\\|B |" in saida
 
-    @pytest.mark.parametrize("formato", ["md", "MD", ".md", "markdown", "MARKDOWN", ".markdown"])
+    @pytest.mark.parametrize(argnames="formato", argvalues=["md", "MD", ".md", "markdown", "MARKDOWN", ".markdown"])
     def test_variantes_markdown(
         self,
         repo_em_memoria: RepositorioFavoritosEmMemoria,
@@ -366,7 +373,7 @@ class TestExportarFavoritos:
         )
         assert saida.startswith("# Favoritos Exportados")
 
-    @pytest.mark.parametrize("formato", ["json", "JSON", ".json"])
+    @pytest.mark.parametrize(argnames="formato", argvalues=["json", "JSON", ".json"])
     def test_variantes_json(
         self,
         repo_em_memoria: RepositorioFavoritosEmMemoria,

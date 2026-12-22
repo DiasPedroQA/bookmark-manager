@@ -17,13 +17,13 @@ from src.infraestrutura.composicao import DependenciasAplicacao, obter_dependenc
 from src.infraestrutura.configuracoes import ConfiguracoesAplicacao
 
 
-def _config(
-    tmp_path: Path,
-) -> ConfiguracoesAplicacao:
+def _config(tmp_path: Path) -> ConfiguracoesAplicacao:
     """Configuração com raiz e banco isolados em ``tmp_path``."""
-    return ConfiguracoesAplicacao(
-        tmp_path / "data",
-        tmp_path / "fav.db",
+    return ConfiguracoesAplicacao.model_validate(
+        {
+            "raiz_sistema_arquivos": tmp_path / "data",
+            "caminho_banco_favoritos": tmp_path / "fav.db",
+        }
     )
 
 

@@ -257,7 +257,7 @@ def _filtros_de_query(
 router_saude = APIRouter(tags=["saúde"])
 
 
-@router_saude.get("/backend_ok")
+@router_saude.get(path="/backend_ok")
 def verificar_backend() -> dict[str, str]:
     """Verifica se o backend está operacional."""
     return {"status": "ok"}
@@ -278,14 +278,14 @@ def verificar_interface(request: Request) -> dict[str, str | bool]:
 router_arquivos = APIRouter(prefix="/arquivos", tags=["arquivos"])
 
 
-@router_arquivos.get("/listagem", response_model=ResultadoListagemDiretorioSchema)
+@router_arquivos.get(path="/listagem", response_model=ResultadoListagemDiretorioSchema)
 def listar_diretorio(
     caso_uso: CasoUsoListagem,
     path: str = ".",
 ) -> ResultadoListagemDiretorioSchema:
     """Lista o conteúdo de um diretório relativo à raiz configurada."""
     return ResultadoListagemDiretorioSchema.a_partir_de_resultado(
-        caso_uso.listar_diretorio(caminho_relativo=path)
+        resultado=caso_uso.listar_diretorio(caminho_relativo=path)
     )
 
 
@@ -310,7 +310,7 @@ async def _ler_upload_limitado(arquivo: UploadFile, limite_bytes: int) -> bytes:
     return b"".join(blocos)
 
 
-@router_favoritos.post("/importacao", response_model=ResultadoImportacaoSchema)
+@router_favoritos.post(path="/importacao", response_model=ResultadoImportacaoSchema)
 async def importar_favoritos(
     request: Request,
     file: UploadFile,
@@ -334,11 +334,11 @@ async def importar_favoritos(
         total=len(resultado.favoritos),
         novos=resultado.novos,
         mesclados=resultado.mesclados,
-        bookmarks=[FavoritoSchema.a_partir_de_favorito(f) for f in resultado.favoritos],
+        bookmarks=[FavoritoSchema.a_partir_de_favorito(favorito=f) for f in resultado.favoritos],
     )
 
 
-@router_favoritos.get("/exportacao")
+@router_favoritos.get(path="/exportacao")
 def exportar_favoritos(
     caso_uso: CasoUsoExportacao,
     formato: FormatoExportacao = "json",
@@ -350,11 +350,11 @@ def exportar_favoritos(
     """Exporta favoritos em formato JSON, CSV ou Markdown."""
     filtros: FiltrosFavorito = _filtros_de_query(q=q, tag=tag, pasta=pasta, ordenacao=ordenacao)
     try:
-        conteudo = caso_uso.exportar(filtros=filtros, formato_exportacao=formato)
+        conteudo: str = caso_uso.exportar(filtros=filtros, formato_exportacao=formato)
     except FormatoExportacaoNaoSuportado as erro:
         raise HTTPException(status_code=400, detail=str(erro)) from erro
 
-    formato_normalizado = formato.lower().lstrip(".")
+    formato_normalizado: str = formato.lower().lstrip(".")
     tipo_midia = {
         "json": "application/json",
         "csv": "text/csv",
@@ -364,7 +364,7 @@ def exportar_favoritos(
     return Response(content=conteudo, media_type=tipo_midia)
 
 
-@router_favoritos.get("", response_model=ResultadoListagemFavoritosSchema)
+@router_favoritos.get(path="", response_model=ResultadoListagemFavoritosSchema)
 def listar_favoritos(
     caso_uso: CasoUsoListarFavoritos,
     q: str | None = None,
@@ -390,7 +390,7 @@ def listar_favoritos(
     )
 
 
-@router_favoritos.get("/{favorito_id}", response_model=FavoritoSchema)
+@router_favoritos.get(path="/{favorito_id}", response_model=FavoritoSchema)
 def obter_favorito(
     favorito_id: int,
     caso_uso: CasoUsoObterFavorito,
@@ -402,7 +402,7 @@ def obter_favorito(
     return FavoritoSchema.a_partir_de_favorito(favorito)
 
 
-@router_favoritos.patch("/{favorito_id}", response_model=FavoritoSchema)
+@router_favoritos.patch(path="/{favorito_id}", response_model=FavoritoSchema)
 def atualizar_favorito(
     favorito_id: int,
     payload: PedidoAtualizacaoFavoritoSchema,
@@ -419,7 +419,7 @@ def atualizar_favorito(
     return FavoritoSchema.a_partir_de_favorito(favorito)
 
 
-@router_favoritos.delete("/{favorito_id}", status_code=204)
+@router_favoritos.delete(path="/{favorito_id}", status_code=204)
 def remover_favorito(
     favorito_id: int,
     caso_uso: CasoUsoRemoverFavorito,
@@ -431,7 +431,7 @@ def remover_favorito(
     return Response(status_code=204)
 
 
-@router_favoritos.get("/{favorito_id}/icone")
+@router_favoritos.get(path="/{favorito_id}/icone")
 def obter_icone(
     favorito_id: int,
     caso_uso: CasoUsoObterFavorito,

@@ -49,7 +49,7 @@ class AdaptadorSistemaArquivosPathlib(PortaSistemaArquivos):
     def listar_diretorio(self, caminho_pasta: CaminhoRelativo) -> Diretorio:
         """Lista entradas visíveis dentro da raiz."""
         caminho_absoluto: str = caminho_pasta.resolver_dentro_da_raiz(
-            self._raiz_sistema_arquivos.raiz
+            raiz=self._raiz_sistema_arquivos.raiz
         )
         caminho_real: str = os.path.realpath(caminho_absoluto)
         self._rejeitar_escape(caminho_real)

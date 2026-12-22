@@ -60,7 +60,7 @@ class CaminhoRelativo:
         ):
             raise CaminhoInvalido("caminho deve ser relativo")
 
-        segmentos = [
+        segmentos: list[str] = [
             segmento for segmento in self.caminho_bruto.split("/") if segmento not in ("", ".")
         ]
         if ".." in segmentos:
@@ -87,9 +87,9 @@ class CaminhoRelativo:
         if not raiz:
             raise CaminhoInvalido("raiz vazia")
 
-        raiz_canonica = "/" + raiz.lstrip("/") if raiz.startswith("/") else raiz
+        raiz_canonica: str = "/" + raiz.lstrip("/") if raiz.startswith("/") else raiz
         raiz_canonica = raiz_canonica.rstrip("/") or "/"
-        resultado = (
+        resultado: str = (
             raiz_canonica if self.eh_raiz else f"{raiz_canonica.rstrip('/')}/{self.caminho_bruto}"
         )
 
@@ -106,7 +106,7 @@ class CaminhoRelativo:
                 continue
             pilha.append(segmento)
 
-        normalizado = "/".join(pilha)
+        normalizado: str = "/".join(pilha)
         if resultado.startswith("/") and not normalizado.startswith("/"):
             normalizado = f"/{normalizado}"
         return normalizado or "/"

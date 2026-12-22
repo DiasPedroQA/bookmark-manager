@@ -1,3 +1,5 @@
+# pylint: disable=line-too-long
+
 """Testes do caso de uso ListarDiretorios."""
 
 from __future__ import annotations
@@ -6,7 +8,11 @@ from datetime import UTC, datetime
 
 import pytest
 
-from src.aplicacao.listar_diretorios import ListarDiretorios
+from src.aplicacao.listar_diretorios import (
+    InformacaoEntradaArquivo,
+    ListarDiretorios,
+    ResultadoListagemDiretorio,
+)
 from src.dominio.sistema_arquivos import (
     CaminhoInexistente,
     CaminhoInvalido,
@@ -17,7 +23,7 @@ from src.dominio.sistema_arquivos import (
 )
 from tests.aplicacao.conftest import PortaSistemaArquivosFake
 
-_DT = datetime(2026, 1, 1, 12, 0, 0, tzinfo=UTC)
+_DT = datetime(year=2026, month=1, day=1, hour=12, minute=0, second=0, tzinfo=UTC)
 
 
 def _entrada(
@@ -45,8 +51,8 @@ class TestOrdenacao:
     def test_pastas_antes_de_arquivos(self, porta_fake: PortaSistemaArquivosFake) -> None:
         """Pastas aparecem antes dos arquivos."""
         porta_fake.configurar(
-            ".",
-            Diretorio(
+            caminho=".",
+            diretorio=Diretorio(
                 caminho_pasta=CaminhoRelativo(caminho_bruto="."),
                 itens_filhos=(
                     _entrada("z.txt"),
@@ -56,7 +62,9 @@ class TestOrdenacao:
                 ),
             ),
         )
-        r = ListarDiretorios(porta_fake).listar_diretorio(".")
+        r: ResultadoListagemDiretorio = ListarDiretorios(porta_sistema_arquivos=porta_fake).listar_diretorio(
+            caminho_relativo="."
+        )
         assert [e.nome for e in r.itens_filhos] == [
             "pastaA",
             "PastaB",
@@ -67,8 +75,8 @@ class TestOrdenacao:
     def test_desempate_por_nome_original(self, porta_fake: PortaSistemaArquivosFake) -> None:
         """Empate case-insensitive desempata pela caixa original."""
         porta_fake.configurar(
-            ".",
-            Diretorio(
+            caminho=".",
+            diretorio=Diretorio(
                 caminho_pasta=CaminhoRelativo(caminho_bruto="."),
                 itens_filhos=(
                     _entrada("pasta", eh_pasta=True),
@@ -76,7 +84,9 @@ class TestOrdenacao:
                 ),
             ),
         )
-        r = ListarDiretorios(porta_fake).listar_diretorio(".")
+        r: ResultadoListagemDiretorio = ListarDiretorios(porta_sistema_arquivos=porta_fake).listar_diretorio(
+            caminho_relativo="."
+        )
         assert [e.nome for e in r.itens_filhos] == [
             "Pasta",
             "pasta",
@@ -89,8 +99,8 @@ class TestConversao:
     def test_converte_todos_os_campos(self, porta_fake: PortaSistemaArquivosFake) -> None:
         """Todos os campos são transportados para o DTO de saída."""
         porta_fake.configurar(
-            ".",
-            Diretorio(
+            caminho=".",
+            diretorio=Diretorio(
                 caminho_pasta=CaminhoRelativo(caminho_bruto="."),
                 itens_filhos=(
                     _entrada(
@@ -102,8 +112,10 @@ class TestConversao:
                 ),
             ),
         )
-        r = ListarDiretorios(porta_fake).listar_diretorio(".")
-        item = r.itens_filhos[0]
+        r: ResultadoListagemDiretorio = ListarDiretorios(porta_sistema_arquivos=porta_fake).listar_diretorio(
+            caminho_relativo="."
+        )
+        item: InformacaoEntradaArquivo = r.itens_filhos[0]
         assert item.nome == "a.txt"
         assert item.caminho_relativo == "dir/a.txt"
         assert item.tamanho_bytes == 42
@@ -114,38 +126,44 @@ class TestConversao:
     def test_total_coincide_com_len(self, porta_fake: PortaSistemaArquivosFake) -> None:
         """``total`` é igual ao tamanho da lista ``itens_filhos``."""
         porta_fake.configurar(
-            ".",
-            Diretorio(
+            caminho=".",
+            diretorio=Diretorio(
                 caminho_pasta=CaminhoRelativo(caminho_bruto="."),
                 itens_filhos=(_entrada("a"), _entrada("b")),
             ),
         )
-        r = ListarDiretorios(porta_fake).listar_diretorio(".")
+        r: ResultadoListagemDiretorio = ListarDiretorios(porta_sistema_arquivos=porta_fake).listar_diretorio(
+            caminho_relativo="."
+        )
         assert r.total == len(r.itens_filhos) == 2
 
     def test_diretorio_vazio(self, porta_fake: PortaSistemaArquivosFake) -> None:
         """Diretório vazio devolve lista vazia e ``total == 0``."""
         porta_fake.configurar(
-            ".",
-            Diretorio(
+            caminho=".",
+            diretorio=Diretorio(
                 caminho_pasta=CaminhoRelativo(caminho_bruto="."),
                 itens_filhos=(),
             ),
         )
-        r = ListarDiretorios(porta_fake).listar_diretorio(".")
-        assert r.itens_filhos == ()
+        r: ResultadoListagemDiretorio = ListarDiretorios(porta_sistema_arquivos=porta_fake).listar_diretorio(
+            caminho_relativo="."
+        )
+        assert not r.itens_filhos
         assert r.total == 0
 
     def test_caminho_pasta_repassado(self, porta_fake: PortaSistemaArquivosFake) -> None:
         """``caminho_pasta`` vem direto do repositório."""
         porta_fake.configurar(
-            "sub",
-            Diretorio(
+            caminho="sub",
+            diretorio=Diretorio(
                 caminho_pasta=CaminhoRelativo(caminho_bruto="sub"),
                 itens_filhos=(),
             ),
         )
-        r = ListarDiretorios(porta_fake).listar_diretorio("sub")
+        r: ResultadoListagemDiretorio = ListarDiretorios(porta_sistema_arquivos=porta_fake).listar_diretorio(
+            caminho_relativo="sub"
+        )
         assert r.caminho_pasta == "sub"
 
 
@@ -154,15 +172,15 @@ class TestErros:
 
     def test_tentativa_de_sair_da_raiz_propaga(self, porta_fake: PortaSistemaArquivosFake) -> None:
         """Caminho com ``..`` levanta ``TentativaDeSairDaRaiz``."""
-        with pytest.raises(TentativaDeSairDaRaiz):
-            ListarDiretorios(porta_fake).listar_diretorio("../fora")
+        with pytest.raises(expected_exception=TentativaDeSairDaRaiz):
+            ListarDiretorios(porta_sistema_arquivos=porta_fake).listar_diretorio(caminho_relativo="../fora")
 
     def test_caminho_invalido_propaga(self, porta_fake: PortaSistemaArquivosFake) -> None:
         """Caminho absoluto levanta ``CaminhoInvalido``."""
-        with pytest.raises(CaminhoInvalido):
-            ListarDiretorios(porta_fake).listar_diretorio("/etc/passwd")
+        with pytest.raises(expected_exception=CaminhoInvalido):
+            ListarDiretorios(porta_sistema_arquivos=porta_fake).listar_diretorio(caminho_relativo="/etc/passwd")
 
     def test_caminho_inexistente_propaga(self, porta_fake: PortaSistemaArquivosFake) -> None:
         """Caminho não configurado no fake levanta ``CaminhoInexistente``."""
-        with pytest.raises(CaminhoInexistente):
-            ListarDiretorios(porta_fake).listar_diretorio("nao_existe")
+        with pytest.raises(expected_exception=CaminhoInexistente):
+            ListarDiretorios(porta_sistema_arquivos=porta_fake).listar_diretorio(caminho_relativo="nao_existe")

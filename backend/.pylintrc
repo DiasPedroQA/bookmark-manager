@@ -1,0 +1,23 @@
+# Configuração do Pylint para o backend do bookmark-manager.
+
+[MESSAGES CONTROL]
+# Regras desligadas (falsos positivos / convenções do projeto):
+# - too-few-public-methods: dataclasses e DTOs têm 0-1 métodos
+# - too-many-instance-attributes: Favorito tem 8 campos
+# - too-many-arguments / -positional: construtores Pydantic e endpoints
+# - duplicate-code: DTO de camada (api vs aplicacao) tem campos iguais por design
+disable=
+    too-few-public-methods,
+    too-many-instance-attributes,
+    too-many-arguments,
+    too-many-positional-arguments,
+    duplicate-code
+
+[FORMAT]
+# Limite de linha, alinhado com Ruff em pyproject.toml
+max-line-length=120
+
+[DESIGN]
+# Limites de complexidade — valores reais do código + margem
+max-locals=20
+max-returns=10

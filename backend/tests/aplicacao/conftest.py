@@ -46,17 +46,20 @@ class RepositorioFavoritosEmMemoria(PortaRepositorioFavoritos):
         ignorar_id: int | None = None,
     ) -> Favorito | None:
         """Procura por URL canônica, ignorando um id se informado."""
-        for f in self._itens.values():
-            if f.url_canonica == url_canonica:
-                if ignorar_id is not None and f.id_favorito == ignorar_id:
-                    continue
-                return f
-        return None
+        return next(
+            (
+                f
+                for f in self._itens.values()
+                if (ignorar_id is None or f.id_favorito != ignorar_id)
+                and f.url_canonica == url_canonica
+            ),
+            None,
+        )
 
     def listar(self, filtros: FiltrosFavorito) -> list[Favorito]:
         """Filtra, ordena e aplica limite/deslocamento."""
         itens: list[Favorito] = self._filtrar(filtros)
-        itens = self._ordenar(itens, filtros.ordenacao)
+        itens = self._ordenar(itens, ordenacao=filtros.ordenacao)
         if filtros.deslocamento:
             itens = itens[filtros.deslocamento :]
         if filtros.limite is not None:
@@ -82,11 +85,11 @@ class RepositorioFavoritosEmMemoria(PortaRepositorioFavoritos):
     def _filtrar(self, filtros: FiltrosFavorito) -> list[Favorito]:
         resultado: list[Favorito] = []
         for f in self._itens.values():
-            if filtros.texto and not self._bate_texto(f, filtros.texto):
+            if filtros.texto and not self._bate_texto(f, termo=filtros.texto):
                 continue
             if filtros.tag and filtros.tag not in f.etiquetas:
                 continue
-            if filtros.pasta and not self._bate_pasta(f, filtros.pasta):
+            if filtros.pasta and not self._bate_pasta(f, pasta=filtros.pasta):
                 continue
             resultado.append(f)
         return resultado
@@ -159,7 +162,7 @@ class PortaSistemaArquivosFake(PortaSistemaArquivos):
 
     def listar_diretorio(self, caminho_pasta: CaminhoRelativo) -> Diretorio:
         """Devolve o diretório configurado ou levanta ``CaminhoInexistente``."""
-        chave = caminho_pasta.caminho_bruto
+        chave: str = caminho_pasta.caminho_bruto
         if chave not in self._diretorios:
             raise CaminhoInexistente(f"{chave} não existe")
         return self._diretorios[chave]

@@ -1,3 +1,5 @@
+# pylint: disable=redefined-outer-name
+
 """Testes do adapter pathlib de sistema de arquivos."""
 
 from __future__ import annotations
@@ -43,7 +45,7 @@ class TestRaizSistemaArquivos:
     def test_cria_dir(self, tmp_path: Path) -> None:
         """``preparar`` cria o diretório se não existir."""
         alvo: Path = tmp_path / "data"
-        RaizSistemaArquivos(alvo).preparar()
+        RaizSistemaArquivos(raiz=alvo).preparar()
         assert alvo.is_dir()
 
     def test_rejeita_arquivo(self, tmp_path: Path) -> None:
@@ -51,13 +53,13 @@ class TestRaizSistemaArquivos:
         f: Path = tmp_path / "arquivo"
         f.write_bytes(b"x")
         with pytest.raises(CaminhoEsperadoDiretorio):
-            RaizSistemaArquivos(f).preparar()
+            RaizSistemaArquivos(raiz=f).preparar()
 
     def test_property_resolvida(self, tmp_path: Path) -> None:
         """``raiz`` retorna o caminho absoluto resolvido."""
         alvo: Path = tmp_path / "data"
         alvo.mkdir()
-        r = RaizSistemaArquivos(alvo)
+        r = RaizSistemaArquivos(raiz=alvo)
         assert r.raiz == str(alvo.resolve())
 
 
@@ -70,7 +72,7 @@ class TestListarDiretorio:
     ) -> None:
         """Diretório sem entradas devolve ``itens_filhos == ()``."""
         d: Diretorio = adapter.listar_diretorio(caminho_pasta=CaminhoRelativo(caminho_bruto="."))
-        assert d.itens_filhos == ()
+        assert not d.itens_filhos
 
     def test_arquivo_e_pasta(
         self,
