@@ -126,3 +126,15 @@ layers = [
     "src.aplicacao",
     "src.dominio",
 ]
+
+
+[tool.pylint.format]
+max-line-length = 120
+
+[tool.pylint.messages_control]
+disable = [
+    "too-many-arguments",
+    "too-many-positional-arguments",
+    "too-many-instance-attributes",
+    "too-few-public-methods",
+]
