@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
@@ -72,7 +72,7 @@ class AdaptadorRepositorioFavoritosSQLite(PortaRepositorioFavoritos):
             con.executescript(_SCHEMA)
 
     @contextmanager
-    def _conexao(self) -> Iterator[sqlite3.Connection]:
+    def _conexao(self) -> Generator[sqlite3.Connection]:
         """Abre uma conexão SQLite e garante commit/rollback e fechamento."""
         con: sqlite3.Connection = sqlite3.connect(self._caminho)
         con.row_factory = sqlite3.Row
