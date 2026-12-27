@@ -2,13 +2,15 @@
 
 from dataclasses import dataclass
 
+TERMOS_PADRAO: tuple[str, ...] = ("favorito", "bookmark")
+
 
 @dataclass(frozen=True)
 class CriterioDeBusca:
     """Filtros de uma busca. Os valores são normalizados na criação."""
 
     extensao: str = ".html"
-    termos: tuple[str, ...] = ("favorito", "bookmark")
+    termos: tuple[str, ...] = TERMOS_PADRAO
     profundidade_maxima: int = 10
 
     def __post_init__(self) -> None:
@@ -20,11 +22,11 @@ class CriterioDeBusca:
             extensao = f".{extensao}"
         termos: tuple[str, ...] = tuple(t.strip().lower() for t in self.termos if t.strip())
         object.__setattr__(self, "extensao", extensao)
-        object.__setattr__(self, "termos", termos)
+        object.__setattr__(self, "termos", termos or TERMOS_PADRAO)
 
     def corresponde(self, nome: str) -> bool:
-        """Exige a extensão e, se houver termos, pelo menos um deles."""
+        """Exige a extensão e pelo menos um dos termos."""
         nome = nome.lower()
         if not nome.endswith(self.extensao):
             return False
-        return not self.termos or any(termo in nome for termo in self.termos)
+        return any(termo in nome for termo in self.termos)
