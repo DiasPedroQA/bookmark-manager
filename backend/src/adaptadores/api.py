@@ -1,0 +1,25 @@
+"""Rotas HTTP."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Query
+
+from src.aplicacao.buscar_arquivos import BuscarArquivos
+from src.dominio.busca import CriterioDeBusca
+
+
+def criar_rotas(buscar_arquivos: BuscarArquivos) -> APIRouter:
+    """Cria as rotas ligadas ao caso de uso."""
+    rotas = APIRouter(prefix="/api")
+
+    @rotas.get("/busca")
+    def buscar(
+        extensao: str = ".html",
+        termo: Annotated[list[str] | None, Query()] = None,
+        profundidade: Annotated[int, Query(ge=0, le=50)] = 10,
+    ) -> list[str]:
+        padrao = CriterioDeBusca().termos
+        termos = padrao if termo is None else tuple(termo)
+        return buscar_arquivos.executar(CriterioDeBusca(extensao, termos, profundidade))
+
+    return rotas

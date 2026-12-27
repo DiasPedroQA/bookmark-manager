@@ -3,18 +3,10 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "bookmark-manager"
+name = "analisador-arquivos"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = [
-    "fastapi>=0.115",
-    "uvicorn[standard]>=0.34",
-    "nicegui>=3",
-    "pydantic-settings>=2.7",
-]
-
-[project.scripts]
-bookmark-manager = "src.principal:principal"
+dependencies = ["fastapi>=0.115", "uvicorn[standard]>=0.34"]
 
 [project.optional-dependencies]
 dev = [
@@ -22,20 +14,16 @@ dev = [
     "mypy>=1.13",
     "pytest>=8",
     "pytest-cov>=6",
-    "pytest-asyncio>=0.24",
-    "httpx>=0.28",
     "import-linter>=2",
     "pre-commit>=4",
 ]
 
 [tool.setuptools.packages.find]
-where = ["."]
 include = ["src*"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = [".venv", "app"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF", "D"]
@@ -45,84 +33,24 @@ convention = "google"
 
 [tool.mypy]
 python_version = "3.11"
-mypy_path = ["src"]
-disallow_untyped_defs = true
 strict = true
-ignore_missing_imports = true
-exclude = ["^app/"]
-plugins = ["pydantic.mypy"]
-
-[[tool.mypy.overrides]]
-module = "nicegui.*"
-ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-asyncio_mode = "auto"
 addopts = "-q --strict-markers --tb=short"
-asyncio_default_fixture_loop_scope = "function"
-
-[tool.coverage.run]
-source = ["src"]
-omit = ["*/.venv/*", "*/tests/*"]
-
-[tool.coverage.report]
-exclude_lines = [
-    "pragma: no cover",
-    "def __repr__",
-    "raise NotImplementedError",
-    "raise AssertionError",
-]
-
-[tool.coverage.html]
-directory = "htmlcov"
 
 [tool.importlinter]
 root_package = "src"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Domain imports only stdlib"
-type = "forbidden"
-source_modules = ["src.dominio"]
-forbidden_modules = [
-    "src.aplicacao",
-    "src.adaptadores",
-    "src.infraestrutura",
-    "fastapi",
-    "nicegui",
-    "pydantic",
-    "pydantic_settings",
-    "uvicorn",
-    "pathlib",
-]
-
-[[tool.importlinter.contracts]]
-name = "Application is inward-only"
-type = "forbidden"
-source_modules = ["src.aplicacao"]
-forbidden_modules = [
-    "src.adaptadores",
-    "src.infraestrutura",
-    "fastapi",
-    "nicegui",
-    "uvicorn",
-    "pathlib",
-]
-
-[[tool.importlinter.contracts]]
-name = "Adapters do not import infrastructure"
-type = "forbidden"
-source_modules = ["src.adaptadores"]
-forbidden_modules = ["src.infraestrutura"]
-
-[[tool.importlinter.contracts]]
 name = "Arquitetura em camadas"
 type = "layers"
-layers = [
-    "src.infraestrutura",
-    "src.adaptadores",
-    "src.aplicacao",
-    "src.dominio",
-]
+layers = ["src.infraestrutura", "src.adaptadores", "src.aplicacao", "src.dominio"]
+
+[[tool.importlinter.contracts]]
+name = "Domínio e aplicação sem detalhes externos"
+type = "forbidden"
+source_modules = ["src.dominio", "src.aplicacao"]
+forbidden_modules = ["fastapi", "uvicorn", "pydantic", "pathlib", "os", "shutil"]
