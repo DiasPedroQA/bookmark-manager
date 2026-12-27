@@ -32,6 +32,6 @@ jobs:
       - name: Subir a aplicação e checar API e tela
         run: |
           uvicorn src.infraestrutura.aplicacao_web:criar_aplicacao --factory --port 8080 &
-          curl -fsS --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8080/api/resumo
+          curl -fsS --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8080/api/busca
           curl -fsS http://127.0.0.1:8080/ > /dev/null
       - run: pytest

@@ -18,8 +18,7 @@ def criar_rotas(buscar_arquivos: BuscarArquivos) -> APIRouter:
         termo: Annotated[list[str] | None, Query()] = None,
         profundidade: Annotated[int, Query(ge=0, le=50)] = 10,
     ) -> list[str]:
-        padrao = CriterioDeBusca().termos
-        termos = padrao if termo is None else tuple(termo)
+        termos: tuple[str, ...] = tuple(termo or ())
         return buscar_arquivos.executar(CriterioDeBusca(extensao, termos, profundidade))
 
     return rotas
