@@ -18,7 +18,7 @@ run:
 	cd backend && PASTA_RAIZ="$(PASTA)" $(BIN)/uvicorn src.infraestrutura.aplicacao_web:criar_aplicacao --factory --reload --host 127.0.0.1 --port 8080
 
 check:
-	cd backend && $(BIN)/ruff check . && $(BIN)/ruff format --check . && $(BIN)/mypy src && $(BIN)/lint-imports && $(BIN)/pytest
+	cd backend && $(BIN)/ruff check . && $(BIN)/ruff format --check . && $(BIN)/mypy src tests && $(BIN)/lint-imports && $(BIN)/pytest --cov
 
 format:
-	cd backend && $(BIN)/ruff format .
+	cd backend && $(BIN)/ruff check --fix . && $(BIN)/ruff format .

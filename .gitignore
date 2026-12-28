@@ -13,7 +13,8 @@ logs/
 Thumbs.db
 
 # IDE
-.vscode/
+.vscode/*
+!.vscode/settings.json
 .idea/
 
 # Python
@@ -48,3 +49,9 @@ htmlcov/
 *.sqlite
 *.sqlite3
 data/
+
+# Favoritos exportados são dados pessoais
+*.[hH][tT][mM]
+*.[hH][tT][mM][lL]
+!frontend/*.html
+!backend/tests/**/*.html

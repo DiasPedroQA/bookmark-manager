@@ -1,3 +1,19 @@
+# em [project]
+name = "bookmark-manager"
+description = "Gerenciador pessoal de favoritos, local e offline."
+
+# em [tool.pytest.ini_options]
+addopts = "-q --strict-markers --strict-config --tb=short"
+
+# blocos novos, antes de [tool.importlinter]
+[tool.coverage.run]
+source = ["src"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 54
+
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
