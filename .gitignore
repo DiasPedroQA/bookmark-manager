@@ -1,5 +1,4 @@
-# Dependências e build do frontend
-node_modules/
+# Build
 dist/
 build/
 
@@ -18,7 +17,6 @@ Thumbs.db
 .idea/
 
 # Python
-*.pyc
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -37,12 +35,10 @@ htmlcov/
 .coverage
 .coverage.*
 
-# Ambiente — .env NÃO é comitado, mas .env.example SIM
+# Ambiente — .env nunca é comitado
 .env
 .env.local
 .env.*.local
-!.env.example
-!.env.*.example
 
 # SQLite local
 *.db

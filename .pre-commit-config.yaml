@@ -1,6 +1,16 @@
 repos:
   - repo: local
     hooks:
+      - id: ruff
+        name: ruff (lint)
+        entry: bash -c 'cd backend && .venv/bin/ruff check .'
+        language: system
+        pass_filenames: false
+      - id: ruff-format
+        name: ruff (formato)
+        entry: bash -c 'cd backend && .venv/bin/ruff format --check .'
+        language: system
+        pass_filenames: false
       - id: mypy
         name: mypy
         entry: bash -c 'cd backend && .venv/bin/mypy src'

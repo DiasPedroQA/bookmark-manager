@@ -18,7 +18,7 @@ def criar_aplicacao() -> FastAPI:
     raiz: Path = Path(os.environ.get("PASTA_RAIZ", ".")).expanduser().resolve()
     if not raiz.is_dir():
         raise NotADirectoryError(f"PASTA_RAIZ não é uma pasta: {raiz}")
-    aplicacao = FastAPI(title="Analisador de Arquivos")
+    aplicacao = FastAPI(title="Gerenciador de Favoritos")
     aplicacao.include_router(criar_rotas(BuscarArquivos(LocalizadorLocal(raiz))))
     aplicacao.mount("/", StaticFiles(directory=PASTA_FRONTEND, html=True))
     return aplicacao

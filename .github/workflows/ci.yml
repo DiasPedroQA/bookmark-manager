@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, recomeco]
   pull_request:
     branches: [main]
 
@@ -12,8 +12,13 @@ concurrency:
 
 jobs:
   aplicacao:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.sistema }}
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.14"]
     defaults:
       run:
         working-directory: backend
@@ -21,17 +26,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: backend/pyproject.toml
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
-      - run: mypy src
+      - run: mypy src tests
       - run: lint-imports
-      - name: Subir a aplicação e checar API e tela
-        run: |
-          uvicorn src.infraestrutura.aplicacao_web:criar_aplicacao --factory --port 8080 &
-          curl -fsS --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8080/api/busca
-          curl -fsS http://127.0.0.1:8080/ > /dev/null
-      - run: pytest
+      - run: pytest --cov

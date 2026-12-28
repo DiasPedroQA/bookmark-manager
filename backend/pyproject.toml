@@ -1,26 +1,11 @@
-# em [project]
-name = "bookmark-manager"
-description = "Gerenciador pessoal de favoritos, local e offline."
-
-# em [tool.pytest.ini_options]
-addopts = "-q --strict-markers --strict-config --tb=short"
-
-# blocos novos, antes de [tool.importlinter]
-[tool.coverage.run]
-source = ["src"]
-branch = true
-
-[tool.coverage.report]
-show_missing = true
-fail_under = 54
-
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "analisador-arquivos"
+name = "bookmark-manager"
 version = "0.1.0"
+description = "Gerenciador pessoal de favoritos, local e offline."
 requires-python = ">=3.11"
 dependencies = ["fastapi>=0.115", "uvicorn[standard]>=0.34"]
 
@@ -30,6 +15,7 @@ dev = [
     "mypy>=1.13",
     "pytest>=8",
     "pytest-cov>=6",
+    "httpx2>=2",
     "import-linter>=2",
     "pre-commit>=4",
 ]
@@ -54,7 +40,15 @@ strict = true
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-addopts = "-q --strict-markers --tb=short"
+addopts = "-q --strict-markers --strict-config --tb=short"
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 78
 
 [tool.importlinter]
 root_package = "src"

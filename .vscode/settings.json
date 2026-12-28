@@ -8,7 +8,6 @@
   "python.testing.pytestArgs": ["tests"],
 
   "ruff.configurationPreference": "filesystemFirst",
-  "pylint.args": ["--rcfile=${workspaceFolder}/backend/pyproject.toml"],
 
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",
@@ -20,7 +19,6 @@
   },
   "search.exclude": {
     "**/.venv": true,
-    "**/node_modules": true,
     "**/*__pycache__": true,
     "**/*.mypy_cache": true,
     "**/*.ruff_cache": true,
