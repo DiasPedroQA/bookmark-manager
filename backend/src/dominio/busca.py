@@ -17,8 +17,8 @@ class CriterioDeBusca:
         """Normaliza extensão e termos e valida a profundidade."""
         if self.profundidade_maxima < 0:
             raise ValueError("A profundidade máxima não pode ser negativa.")
-        extensao: str = self.extensao.strip().lower()
-        if extensao and not extensao.startswith("."):
+        extensao: str = self.extensao.strip().lower() or ".html"
+        if not extensao.startswith("."):
             extensao = f".{extensao}"
         termos: tuple[str, ...] = tuple(t.strip().lower() for t in self.termos if t.strip())
         object.__setattr__(self, "extensao", extensao)

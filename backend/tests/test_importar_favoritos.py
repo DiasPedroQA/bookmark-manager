@@ -20,7 +20,7 @@ HTML_VALIDO: bytes = '<DL><DT><A HREF="https://exemplo.com">Início</A></DL>'.en
 def cliente(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     """Aplicação apontando para uma pasta temporária."""
     monkeypatch.setenv("PASTA_RAIZ", str(tmp_path))
-    return TestClient(criar_aplicacao())
+    return TestClient(criar_aplicacao(), base_url="http://127.0.0.1")
 
 
 @pytest.mark.parametrize("nome", ["favoritos.html", "FAVORITOS.HTM"])

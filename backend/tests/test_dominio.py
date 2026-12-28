@@ -11,3 +11,9 @@ def test_criterio_com_termo_em_branco_deve_usar_os_termos_de_favoritos(termo: st
     criterio: CriterioDeBusca = CriterioDeBusca(termos=(termo,))
 
     assert criterio.termos == ("favorito", "bookmark")
+
+
+@pytest.mark.parametrize("extensao", ["", "   "])
+def test_criterio_com_extensao_em_branco_deve_usar_html(extensao: str) -> None:
+    """Extensão em branco não pode trazer qualquer tipo de arquivo."""
+    assert CriterioDeBusca(extensao=extensao).extensao == ".html"
