@@ -51,3 +51,5 @@ data/
 *.[hH][tT][mM][lL]
 !frontend/*.html
 !backend/tests/**/*.html
+# Arquivos de lote não entram no Git
+*.patch
