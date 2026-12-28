@@ -1,1 +1,1 @@
-"""Pacote raiz do novo backend em Clean Architecture."""
+"""Pacote do projeto."""

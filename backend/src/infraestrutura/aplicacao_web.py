@@ -1,72 +1,39 @@
-"""Factory única da aplicação FastAPI e NiceGUI."""
+"""Composição da aplicação: API e frontend no mesmo processo."""
+
+import os
+from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from nicegui import ui
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.responses import Response
+from starlette.types import Scope
 
-from src.adaptadores.api import (
-    registrar_tratadores_erros,
-    router_arquivos,
-    router_favoritos,
-    router_saude,
-)
-from src.adaptadores.interface_usuario import (
-    registrar_pagina_explorador,
-    registrar_pagina_importacao,
-)
-from src.aplicacao.favoritos import ImportarFavoritos
-from src.infraestrutura.composicao import obter_dependencias
-from src.infraestrutura.configuracoes import (
-    ConfiguracoesAplicacao,
-    obter_configuracoes,
-)
-from src.infraestrutura.registros import configurar_registros
+from src.adaptadores.api import criar_rotas
+from src.aplicacao.buscar_arquivos import BuscarArquivos
+from src.infraestrutura.localizador import LocalizadorLocal
 
-PREFIXO_FAVORITOS = "/api/bookmarks"
+PASTA_FRONTEND: Path = Path(__file__).resolve().parents[3] / "frontend"
+NOMES_PERMITIDOS: list[str] = ["127.0.0.1", "localhost"]
 
 
-def iniciar_aplicacao(
-    configuracoes: ConfiguracoesAplicacao | None = None,
-) -> FastAPI:
-    """Cria a aplicação API-only ou API mais interface."""
-    configuracoes_resolvidas = configuracoes or obter_configuracoes()
-    configurar_registros(configuracoes_resolvidas.nivel_logs)
+class ArquivosDaTela(StaticFiles):
+    """Arquivos da tela que o navegador sempre confere antes de reutilizar."""
 
-    aplicacao = FastAPI(
-        title="bookmark-manager",
-        docs_url="/docs",
-        openapi_url=f"{configuracoes_resolvidas.prefixo_api}/openapi.json",
-    )
-    aplicacao.state.configuracoes = configuracoes_resolvidas
-    aplicacao.state.dependencias = obter_dependencias(configuracoes_resolvidas)
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        """Acrescenta o cabeçalho de cache à resposta."""
+        resposta: Response = await super().get_response(path, scope)
+        resposta.headers["Cache-Control"] = "no-cache"
+        return resposta
 
-    aplicacao.add_middleware(
-        CORSMiddleware,
-        allow_origins=list(configuracoes_resolvidas.origens_cors),
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
 
-    aplicacao.include_router(router_saude)
-    aplicacao.include_router(
-        router_arquivos,
-        prefix=configuracoes_resolvidas.prefixo_api,
-    )
-    aplicacao.include_router(
-        router_favoritos,
-        prefix=PREFIXO_FAVORITOS,
-    )
-    registrar_tratadores_erros(aplicacao)
-
-    if configuracoes_resolvidas.interface_usuario_ativada:
-        registrar_pagina_explorador(
-            caso_uso=aplicacao.state.dependencias.listar_diretorios,
-        )
-        registrar_pagina_importacao(
-            caso_uso=ImportarFavoritos(),
-            tamanho_maximo_upload=(configuracoes_resolvidas.tamanho_maximo_upload),
-        )
-        ui.run_with(app=aplicacao)
-
+def criar_aplicacao() -> FastAPI:
+    """Monta as dependências e devolve a aplicação."""
+    raiz: Path = Path(os.environ.get("PASTA_RAIZ", ".")).expanduser().resolve()
+    if not raiz.is_dir():
+        raise NotADirectoryError(f"PASTA_RAIZ não é uma pasta: {raiz}")
+    aplicacao = FastAPI(title="Gerenciador de Favoritos")
+    aplicacao.add_middleware(TrustedHostMiddleware, allowed_hosts=NOMES_PERMITIDOS)
+    aplicacao.include_router(criar_rotas(BuscarArquivos(LocalizadorLocal(raiz))))
+    aplicacao.mount("/", ArquivosDaTela(directory=PASTA_FRONTEND, html=True))
     return aplicacao

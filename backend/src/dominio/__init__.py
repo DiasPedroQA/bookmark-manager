@@ -1,1 +1,1 @@
-"""Camada de domínio da aplicação."""
+"""Pacote do projeto."""

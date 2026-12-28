@@ -1,5 +1,4 @@
-# Dependências e build do frontend
-node_modules/
+# Build
 dist/
 build/
 
@@ -13,11 +12,11 @@ logs/
 Thumbs.db
 
 # IDE
-.vscode/
+.vscode/*
+!.vscode/settings.json
 .idea/
 
 # Python
-*.pyc
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -36,15 +35,21 @@ htmlcov/
 .coverage
 .coverage.*
 
-# Ambiente — .env NÃO é comitado, mas .env.example SIM
+# Ambiente — .env nunca é comitado
 .env
 .env.local
 .env.*.local
-!.env.example
-!.env.*.example
 
 # SQLite local
 *.db
 *.sqlite
 *.sqlite3
 data/
+
+# Favoritos exportados são dados pessoais
+*.[hH][tT][mM]
+*.[hH][tT][mM][lL]
+!frontend/*.html
+!backend/tests/**/*.html
+# Arquivos de lote não entram no Git
+*.patch

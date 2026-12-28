@@ -1,1 +1,1 @@
-"""Casos de uso independentes da infraestrutura."""
+"""Pacote do projeto."""

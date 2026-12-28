@@ -1,1 +1,1 @@
-"""Adaptadores de entrada e saída da aplicação."""
+"""Pacote do projeto."""

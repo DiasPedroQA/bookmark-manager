@@ -1,13 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gerenciador de Favoritos</title>
+    <script src="app.js?v=2" defer></script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <h1>Importar favoritos</h1>
+    <form id="importacao">
+      <input name="arquivo" type="file" accept=".html,.htm" aria-label="Arquivo de favoritos" required />
+      <button>Importar</button>
+    </form>
+    <p id="estado-importacao"></p>
+    <ul id="favoritos"></ul>
+
+    <h2>Busca de arquivos</h2>
+    <form id="busca">
+      <input name="extensao" value=".html" aria-label="Extensão" />
+      <input name="termo" placeholder="termo (vazio = favoritos)" aria-label="Termo" />
+      <button>Buscar</button>
+    </form>
+    <p id="estado"></p>
+    <ul id="resultados"></ul>
   </body>
 </html>

@@ -1,1 +1,1 @@
-"""Implementações concretas e composição da aplicação."""
+"""Pacote do projeto."""

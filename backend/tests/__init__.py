@@ -1,1 +1,1 @@
-"""Testes do backend."""
+"""Pacote do projeto."""
