@@ -4,8 +4,8 @@ App pessoal, local e offline, para reunir favoritos exportados de navegadores.
 
 ## Situação atual
 
-- **Funciona:** busca, pela tela, de arquivos de favoritos numa pasta.
-- **Planejado:** importar, listar, exportar e salvar favoritos.
+- **Funciona:** importar um HTML de favoritos (até 10 MB) e ver a lista; buscar arquivos numa pasta.
+- **Ainda não:** salvar (a lista some ao recarregar), evitar duplicados e exportar.
 
 ## Como usar
 

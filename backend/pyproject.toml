@@ -7,7 +7,7 @@ name = "bookmark-manager"
 version = "0.1.0"
 description = "Gerenciador pessoal de favoritos, local e offline."
 requires-python = ">=3.11"
-dependencies = ["fastapi>=0.115", "uvicorn[standard]>=0.34"]
+dependencies = ["fastapi>=0.115", "uvicorn[standard]>=0.34", "python-multipart>=0.0.18"]
 
 [project.optional-dependencies]
 dev = [
@@ -48,7 +48,7 @@ branch = true
 
 [tool.coverage.report]
 show_missing = true
-fail_under = 78
+fail_under = 86
 
 [tool.importlinter]
 root_package = "src"

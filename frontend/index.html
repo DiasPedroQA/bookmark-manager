@@ -6,7 +6,15 @@
     <script src="app.js" defer></script>
   </head>
   <body>
-    <h1>Busca de arquivos</h1>
+    <h1>Importar favoritos</h1>
+    <form id="importacao">
+      <input name="arquivo" type="file" accept=".html,.htm" aria-label="Arquivo de favoritos" required />
+      <button>Importar</button>
+    </form>
+    <p id="estado-importacao"></p>
+    <ul id="favoritos"></ul>
+
+    <h2>Busca de arquivos</h2>
     <form id="busca">
       <input name="extensao" value=".html" aria-label="Extensão" />
       <input name="termo" placeholder="termo (vazio = favoritos)" aria-label="Termo" />
